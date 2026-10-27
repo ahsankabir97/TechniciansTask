@@ -95,6 +95,15 @@ button {
 .btn-confirm-delete.visible { 
     display: inline-flex !important; 
 }
+.btn-pw {
+    background: linear-gradient(135deg, #4f46e5, #1e3a5f);
+    color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.28);
+    transition: all 0.2s ease;
+}
+.btn-pw:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(79,70,229,0.40); }
 .delete-checkbox { width: 16px; height: 16px; cursor: pointer; accent-color: #be123c; }
 
         html.has-session #loginScreen { display: none; }
@@ -3753,7 +3762,10 @@ function toggleDeleteModeAtm() {
                 <td data-label="Username">${escapeHtml(u.username)}</td>
                 <td data-label="Role"><span class="badge" style="--chip-color:${u.role==='engineer'?'#4f46e5':'#0d9488'};">${escapeHtml(u.role)}</span></td>
                 <td data-label="Action">
-                    ${isAdminUser(u) ? '<span style="color:#94a3b8;font-size:0.68rem;">Protected</span>' : `<button class="btn-delete-mode" onclick="deleteUser('${escapeHtml(u.username)}')"><i class="fas fa-user-slash"></i> Remove</button>`}
+                    <div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;">
+                        <button class="btn-pw" onclick="adminChangePassword('${escapeHtml(u.username)}')"><i class="fas fa-key"></i> Password</button>
+                        ${isAdminUser(u) ? '<span style="color:#94a3b8;font-size:0.68rem;">Protected</span>' : `<button class="btn-delete-mode" onclick="deleteUser('${escapeHtml(u.username)}')"><i class="fas fa-user-slash"></i> Remove</button>`}
+                    </div>
                 </td>
             </tr>`).join('') : '<tr><td colspan="4" align="center" style="padding:14px;color:#94a3b8;">No active users.</td></tr>';
 
@@ -3794,6 +3806,25 @@ function toggleDeleteModeAtm() {
         renderManageUsers();
         populateTechnicianDropdowns();
         showPopup('success', 'User Added', `${name} can now log in as a ${role}.`);
+    }
+
+    async function adminChangePassword(username) {
+        if (!isAdminUser(currentUser)) return; // only admin
+        const user = USER_ACCOUNTS.find(u => u.username === username);
+        if (!user) return;
+        const nw = prompt(`${user.name} (${user.username}) er notun password din (min 4 characters):`);
+        if (nw === null) return; // cancelled
+        if (nw.length < 4) { showPopup('warning', 'Too Short', 'Password kom pokkhe 4 character hote hobe.'); return; }
+        try {
+            await syncPasswordsFromFirebase(); // latest niye tarpor save, jate onno change overwrite na hoy
+            const passwords = getPasswords();
+            passwords[username] = nw;
+            localStorage.setItem(PW_STORAGE_KEY, JSON.stringify(passwords));
+            await fbSet('passwords', passwords);
+            showPopup('success', 'Password Changed', `${user.name} er password update hoyeche.`);
+        } catch(e) {
+            showPopup('warning', 'Sync Error', 'Password Firebase e save hoyni. Internet check korun.');
+        }
     }
 
     async function deleteUser(username) {
