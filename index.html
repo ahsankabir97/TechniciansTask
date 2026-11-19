@@ -95,15 +95,6 @@ button {
 .btn-confirm-delete.visible { 
     display: inline-flex !important; 
 }
-.btn-pw {
-    background: linear-gradient(135deg, #4f46e5, #1e3a5f);
-    color: #fff; border: 1px solid rgba(255,255,255,0.2);
-    cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.5px;
-    box-shadow: 0 4px 12px rgba(79,70,229,0.28);
-    transition: all 0.2s ease;
-}
-.btn-pw:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(79,70,229,0.40); }
 .delete-checkbox { width: 16px; height: 16px; cursor: pointer; accent-color: #be123c; }
 
         html.has-session #loginScreen { display: none; }
@@ -461,6 +452,13 @@ button {
         .btn-assign:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
         .btn-done { background:var(--grad-success); color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-family:'Outfit',sans-serif; font-weight:700; font-size:0.58rem; margin-top:5px; display:inline-flex; transition:all 0.2s ease; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 1px 4px rgba(13,148,136,0.20); align-items:center; gap:4px; border:1px solid rgba(255,255,255,0.2); }
         .btn-done:hover { filter:brightness(1.08); }
+        /* Admin > Manage > Done Access toggle (per technician) */
+        .done-access-toggle { display:inline-flex; align-items:center; gap:7px; border:none; cursor:pointer; padding:3px 10px 3px 4px; border-radius:999px; font-family:'Outfit',sans-serif; font-weight:800; font-size:0.62rem; letter-spacing:0.6px; transition:all 0.2s ease; }
+        .done-access-toggle .dat-knob { width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.25); display:inline-block; transition:transform 0.2s ease; }
+        .done-access-toggle.on  { background:#0d9488; color:#fff; flex-direction:row-reverse; padding:3px 4px 3px 10px; }
+        .done-access-toggle.off { background:#cbd5e1; color:#475569; }
+        .done-access-toggle:hover { filter:brightness(1.06); }
+        .done-locked { display:inline-flex; align-items:center; gap:4px; margin-top:5px; padding:4px 8px; border-radius:6px; background:#f1f5f9; color:#94a3b8; border:1px dashed #cbd5e1; font-family:'Outfit',sans-serif; font-weight:700; font-size:0.56rem; text-transform:uppercase; letter-spacing:0.4px; }
 .btn-edit {
     background: linear-gradient(135deg, #92400e, #b45309);
     color: white; border: none;
@@ -1095,15 +1093,38 @@ button {
 #section-duty .duty-note { margin-top:6px !important; font-size:0.56rem !important; line-height:1.35 !important; }
 
 
+
+.inv-back-btn.inv-back-sub{background:linear-gradient(135deg,#0d1f5c,#1a3a8f);border-color:rgba(13,31,92,.25);box-shadow:0 2px 6px rgba(13,31,92,.25)}
+.inv-back-btn.inv-back-sub:hover{background:linear-gradient(135deg,#1a3a8f,#2563eb)}
+.back-row{display:flex;align-items:center;padding:0 14px 0;margin-top:-10px;margin-bottom:6px;position:relative;z-index:5}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-</head>
+<style>
+.inv-back-btn{display:inline-flex;align-items:center;gap:4px;margin:0 4px 0 0;padding:4px 10px;border:1px solid rgba(255,255,255,.4);border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font:700 11px 'Outfit','Plus Jakarta Sans',sans-serif;letter-spacing:.3px;cursor:pointer;transition:background .18s ease,transform .15s ease;white-space:nowrap;flex-shrink:0;line-height:1.2}
+.inv-back-btn:hover{background:rgba(255,255,255,.28);transform:translateX(-2px)}
+.inv-back-btn:active{transform:scale(.95)}
+.inv-back-login{position:fixed;top:14px;right:14px;margin:0;z-index:99999;background:rgba(255,255,255,.92);color:#1a3a8f;border-color:transparent}
+.inv-back-login:hover{background:#fff}
+</style>
+<style id="back-blue">
+.inv-back-btn,.inv-back-btn.inv-back-sub,.inv-back-btn.inv-back-login{background:linear-gradient(135deg,#0d1f5c,#1d4ed8) !important;color:#fff !important;border:1px solid rgba(255,255,255,.35) !important;box-shadow:0 2px 6px rgba(13,31,92,.3)}
+.inv-back-btn:hover,.inv-back-btn.inv-back-sub:hover,.inv-back-btn.inv-back-login:hover{background:linear-gradient(135deg,#1d4ed8,#2563eb) !important;color:#fff !important}
+</style>
+<style id="tex-patch">
+.inv-back-btn,.inv-back-btn.inv-back-sub{background:linear-gradient(135deg,#123a52,#0f5c52) !important;border:1px solid rgba(255,255,255,.28) !important;box-shadow:0 2px 8px rgba(15,92,82,.35) !important;color:#fff !important}
+.inv-back-btn:hover,.inv-back-btn.inv-back-sub:hover{background:linear-gradient(135deg,#17506f,#14796b) !important}
+/* TEXTURE: fine diagonal lines */
+header,.bottom-tab-bar{background-image:
+ repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px),
+ linear-gradient(135deg,#0f172a 0%,#123a52 55%,#0f5c52 100%) !important;}
+</style></head>
 <body>
 
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
+    <button type="button" class="inv-back-btn inv-back-login" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}">&#8592; Back</button>
     <div class="login-box">
         <div class="login-logo-frame">
             <img src="https://z-cdn-media.chatglm.cn/files/acb00912-a376-4782-b313-80248fd0f8ed.png?auth_key=1870834439-20e10467e7154c949132c6f76f1a421e-0-71eb8030909b232371f257313e5acc97" alt="Link3 Logo">
@@ -1358,6 +1379,7 @@ button {
 </div>
     </header>
 
+<div class="back-row"><button type="button" class="inv-back-btn inv-back-sub" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}">&#8592; Back</button></div>
     <!-- MAIN CONTENT -->
     <div class="main-content">
 
@@ -1714,9 +1736,9 @@ button {
         </div>
         <div class="table-scroll-wrap" style="margin-bottom:22px;">
             <table id="mgActiveTable">
-                <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Action</th></tr></thead>
+                <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Done Access</th><th>New Task Access</th><th>Action</th></tr></thead>
                 <tbody id="mgActiveTableBody">
-                    <tr><td colspan="4" align="center" style="padding:20px;color:#64748b;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+                    <tr><td colspan="6" align="center" style="padding:20px;color:#64748b;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -2308,6 +2330,7 @@ loadLeaveEntries();
             } else if (!data) {
                 ongoing = []; completed = [];
             }
+            await refreshMyAccess();
             notifyNewAssignments();
             txt.innerText = "Live";
             renderAll();
@@ -2321,36 +2344,9 @@ loadLeaveEntries();
     // ── 30-MINUTE FOLLOW-UP REMINDER ──
     // While an assigned technician/engineer is logged in, every 30 minutes they
     // get reminded that a ticket assigned to them is still running (ongoing).
-    function requestNotificationPermission() {
-        if ('Notification' in window && Notification.permission === 'default') {
-            try { Notification.requestPermission(); } catch(e) {}
-        }
-    }
+    function requestNotificationPermission() { /* notifications disabled */ }
 
-    function notifyNewAssignments() {
-        if (!currentUser) return;
-        const currentIds = new Set(ongoing.filter(t => t).map(t => t.id));
-        if (knownOngoingIds === null) {
-            // First sync after login: just record the baseline, don't notify for pre-existing tasks.
-            knownOngoingIds = currentIds;
-            return;
-        }
-        const isAdmin = currentUser.username === 'admin';
-        for (const task of ongoing) {
-            if (!task || knownOngoingIds.has(task.id)) continue;
-            const isMine = task.person && task.person.toLowerCase() === currentUser.name.toLowerCase();
-            if (isMine || isAdmin) {
-                const msg = isMine
-                    ? `Ticket ${task.ticket} আপনাকে assign করা হয়েছে।`
-                    : `Ticket ${task.ticket} assigned to ${task.person}.`;
-                showPopup('success', 'New Ticket Assigned', msg);
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    try { new Notification('New Ticket Assigned', { body: msg, tag: 'assign-' + task.id }); } catch(e) {}
-                }
-            }
-        }
-        knownOngoingIds = currentIds;
-    }
+    function notifyNewAssignments() { /* notifications disabled */ if (currentUser) knownOngoingIds = new Set(ongoing.filter(t => t).map(t => t.id)); }
 
     function startReminderChecks() {
         if (reminderPollInterval) clearInterval(reminderPollInterval);
@@ -2362,34 +2358,7 @@ loadLeaveEntries();
         if (reminderPollInterval) { clearInterval(reminderPollInterval); reminderPollInterval = null; }
     }
 
-    async function checkReminders() {
-        if (!currentUser) return;
-        const now = Date.now();
-        const isAdmin = currentUser.username === 'admin';
-        const myTasks = isAdmin ? ongoing.filter(t => t) : ongoing.filter(t => t && (
-            (t.person && t.person.toLowerCase() === currentUser.name.toLowerCase()) ||
-            (t.assignedBy && t.assignedBy.toLowerCase() === currentUser.name.toLowerCase())
-        ));
-        for (const task of myTasks) {
-            const baseline = task.lastReminderAt || task.id;
-            if (now - baseline >= REMINDER_INTERVAL_MS) {
-                const minutes = Math.round((now - task.id) / 60000);
-                const msg = `Ticket ${task.ticket} is still running (${minutes} min). Please follow up.`;
-                showPopup('warning', 'Follow-up Reminder', msg);
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    try { new Notification('Follow-up Reminder', { body: msg, tag: 'reminder-' + task.id }); } catch(e) {}
-                }
-                const idx = ongoing.findIndex(t => t.id === task.id);
-                if (idx !== -1) ongoing[idx] = { ...task, lastReminderAt: now };
-                // Use a partial PATCH (only lastReminderAt), never a full task PUT here.
-                // This local `task` object came from the last 5s poll and can be stale --
-                // if someone else marked it Done in the meantime, pushing the whole stale
-                // object back would overwrite status: "completed" with the old "ongoing",
-                // which is exactly what made Done tickets reappear in the pending list.
-                try { await fbPatch(`tasks/${task.id}`, { lastReminderAt: now }); } catch(e) {}
-            }
-        }
-    }
+    async function checkReminders() { /* follow-up reminders disabled */ }
 
     async function pushTaskToFirebase(task) {
     await fbSet(`tasks/${task.id}`, task);  // শুধু Firebase এর জন্য wait
@@ -2442,8 +2411,10 @@ loadLeaveEntries();
             ? '<tr><td colspan="8" align="center" style="padding:20px;color:#64748b;font-size:0.8rem;"><i class="fas fa-inbox"></i> No Active Tasks</td></tr>'
             : ongoing.map(t => {
                 const isMyTask = t.person.toLowerCase() === currentUser.name.toLowerCase();
-                const canDone  = isAdmin || isMyTask;
-                const actionCell = canDone ? `<button class="btn-done" onclick="markDone(${t.id})"><i class="fas fa-check"></i> DONE</button>` : '';
+                const doneAllowed = technicianDoneAllowed(currentUser);
+                const canDone  = isAdmin || (isMyTask && doneAllowed);
+                const actionCell = canDone ? `<button class="btn-done" onclick="markDone(${t.id})"><i class="fas fa-check"></i> DONE</button>`
+                                 : (isMyTask && !doneAllowed ? `<span class="done-locked" title="Admin has turned Done OFF for your account"><i class="fas fa-lock"></i> Done disabled</span>` : '');
                 const assignedBy = t.assignedBy || '—';
                 const checkboxCell = inDeleteMode ? `<td><input type="checkbox" class="delete-checkbox ongoing-del-cb" value="${t.id}" onchange="toggleSelectId(window._selOngoing,this)" ${window._selOngoing.has(String(t.id))?'checked':''}></td>` : '';
                 return `<tr>${checkboxCell}
@@ -3079,6 +3050,10 @@ loadLeaveEntries();
 
     async function addTask() {
         if (!currentUser) return;
+        if (currentUser.role === 'technician') {
+            await refreshMyAccess(); // re-check the latest setting from Firebase right before saving
+            if (!technicianNewTaskAllowed(currentUser)) { showPopup('warning','New Task Disabled','Admin has turned off New Task for your account.'); return; }
+        }
         const btn = document.getElementById('assignBtn');
         const ti  = document.getElementById('ticketInput');
         const tv  = ti.value.trim();
@@ -3234,6 +3209,10 @@ async function saveEditCompleted() {
         const isAdmin    = currentUser.username === 'admin';
         const isAssigned = task.person.toLowerCase() === currentUser.name.toLowerCase();
         if (!isAdmin && !isAssigned) { showPopup('warning','Access Denied',`Only ${task.person} or Admin can mark done.`); return; }
+        if (!isAdmin) {
+            await refreshMyAccess(); // re-check the latest setting from Firebase right before saving
+            if (!technicianDoneAllowed(currentUser)) { showPopup('warning','Done Disabled','Admin has turned off Done for your account.'); renderAll(); return; }
+        }
 
         const doneTime = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
         const updated  = { ...task, doneTime, remarks: "Done", status: 'completed', doneBy: currentUser.name };
@@ -3747,6 +3726,62 @@ function toggleDeleteModeAtm() {
         // leave history for a removed technician is still visible — only the dropdowns above hide them.
         LEAVE_TECHS = USER_ACCOUNTS.filter(u => u.role === 'technician').map(u => u.name);
         if (typeof renderLeaveBalance === 'function' && document.getElementById('leaveBalanceBody')) renderLeaveBalance();
+        applyNewTaskAccessUI();
+    }
+
+    // ── TECHNICIAN ACCESS SWITCHES (admin can turn a technician's "Done" / "New Task" ability OFF / ON) ──
+    // Stored on the user record as canDone / canNewTask (undefined or true = allowed, false = blocked)
+    // and synced via Firebase 'users'. Admin and engineers are never affected.
+    function accessToggleHtml(u, field, label) {
+        const on = u[field] !== false;
+        return `<button type="button" class="done-access-toggle ${on ? 'on' : 'off'}" onclick="toggleTechAccess('${escapeHtml(u.username)}','${field}')" title="${on ? 'Click to turn OFF ' + label + ' for this technician' : 'Click to turn ON ' + label + ' for this technician'}"><span class="dat-knob"></span><span>${on ? 'ON' : 'OFF'}</span></button>`;
+    }
+    function technicianAccessAllowed(user, field) {
+        if (!user) return false;
+        if (user.role !== 'technician') return true;
+        const acc = USER_ACCOUNTS.find(u => u.username === user.username);
+        return !(acc && acc[field] === false);
+    }
+    function technicianDoneAllowed(user)    { return technicianAccessAllowed(user, 'canDone'); }
+    function technicianNewTaskAllowed(user) { return technicianAccessAllowed(user, 'canNewTask'); }
+
+    // Show / hide the "Create New Assignment" form (and Quick Paste) depending on the New Task switch.
+    function applyNewTaskAccessUI() {
+        const form   = document.getElementById('assignForm');
+        const notice = document.getElementById('engineerOnlyNotice');
+        const qp     = document.getElementById('quickPasteCard');
+        if (!form || !notice || !currentUser) return;
+        const allowed = technicianNewTaskAllowed(currentUser);
+        form.style.display   = allowed ? 'block' : 'none';
+        notice.style.display = allowed ? 'none' : 'flex';
+        if (qp) qp.style.display = allowed ? '' : 'none';
+        if (!allowed) notice.innerHTML = '<i class="fas fa-lock"></i> Admin has turned off New Task for your account.';
+    }
+
+    // Technician devices: re-read just my own record so an admin's ON/OFF change applies within a few seconds.
+    async function refreshMyAccess() {
+        if (!currentUser || currentUser.role !== 'technician') return;
+        try {
+            const fresh = await fbGet('users/' + encodeURIComponent(currentUser.username));
+            if (fresh && typeof fresh === 'object') {
+                const acc = USER_ACCOUNTS.find(u => u.username === currentUser.username);
+                if (acc) { acc.canDone = fresh.canDone; acc.canNewTask = fresh.canNewTask; saveLocalUsers(USER_ACCOUNTS); }
+            }
+        } catch(e) {}
+        applyNewTaskAccessUI();
+    }
+    async function toggleTechAccess(username, field) {
+        if (!isAdminUser(currentUser)) return; // admin only
+        if (field !== 'canDone' && field !== 'canNewTask') return;
+        const user = USER_ACCOUNTS.find(u => u.username === username);
+        if (!user || user.role !== 'technician') return;
+        user[field] = (user[field] === false); // false -> true (ON), otherwise -> false (OFF)
+        await pushUserList();
+        renderManageUsers();
+        const what = field === 'canDone' ? 'mark ongoing tasks as Done' : 'create new tasks';
+        const nm   = field === 'canDone' ? 'Done' : 'New Task';
+        showPopup('success', user[field] === false ? `${nm} Turned OFF` : `${nm} Turned ON`,
+            user[field] === false ? `${user.name} can no longer ${what}.` : `${user.name} can ${what} again.`);
     }
 
     function renderManageUsers() {
@@ -3761,13 +3796,12 @@ function toggleDeleteModeAtm() {
                 <td data-label="Name" style="font-weight:700;">${escapeHtml(u.name)}</td>
                 <td data-label="Username">${escapeHtml(u.username)}</td>
                 <td data-label="Role"><span class="badge" style="--chip-color:${u.role==='engineer'?'#4f46e5':'#0d9488'};">${escapeHtml(u.role)}</span></td>
+                <td data-label="Done Access">${u.role==='technician' ? accessToggleHtml(u, 'canDone', 'Done') : '<span style="color:#94a3b8;font-size:0.68rem;">—</span>'}</td>
+                <td data-label="New Task Access">${u.role==='technician' ? accessToggleHtml(u, 'canNewTask', 'New Task') : '<span style="color:#94a3b8;font-size:0.68rem;">—</span>'}</td>
                 <td data-label="Action">
-                    <div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;">
-                        <button class="btn-pw" onclick="adminChangePassword('${escapeHtml(u.username)}')"><i class="fas fa-key"></i> Password</button>
-                        ${isAdminUser(u) ? '<span style="color:#94a3b8;font-size:0.68rem;">Protected</span>' : `<button class="btn-delete-mode" onclick="deleteUser('${escapeHtml(u.username)}')"><i class="fas fa-user-slash"></i> Remove</button>`}
-                    </div>
+                    ${isAdminUser(u) ? '<span style="color:#94a3b8;font-size:0.68rem;">Protected</span>' : `<button class="btn-delete-mode" onclick="deleteUser('${escapeHtml(u.username)}')"><i class="fas fa-user-slash"></i> Remove</button>`}
                 </td>
-            </tr>`).join('') : '<tr><td colspan="4" align="center" style="padding:14px;color:#94a3b8;">No active users.</td></tr>';
+            </tr>`).join('') : '<tr><td colspan="6" align="center" style="padding:14px;color:#94a3b8;">No active users.</td></tr>';
 
         const removed = removedUsersList();
         removedBody.innerHTML = removed.length ? removed.map(u => `
@@ -3806,25 +3840,6 @@ function toggleDeleteModeAtm() {
         renderManageUsers();
         populateTechnicianDropdowns();
         showPopup('success', 'User Added', `${name} can now log in as a ${role}.`);
-    }
-
-    async function adminChangePassword(username) {
-        if (!isAdminUser(currentUser)) return; // only admin
-        const user = USER_ACCOUNTS.find(u => u.username === username);
-        if (!user) return;
-        const nw = prompt(`${user.name} (${user.username}) er notun password din (min 4 characters):`);
-        if (nw === null) return; // cancelled
-        if (nw.length < 4) { showPopup('warning', 'Too Short', 'Password kom pokkhe 4 character hote hobe.'); return; }
-        try {
-            await syncPasswordsFromFirebase(); // latest niye tarpor save, jate onno change overwrite na hoy
-            const passwords = getPasswords();
-            passwords[username] = nw;
-            localStorage.setItem(PW_STORAGE_KEY, JSON.stringify(passwords));
-            await fbSet('passwords', passwords);
-            showPopup('success', 'Password Changed', `${user.name} er password update hoyeche.`);
-        } catch(e) {
-            showPopup('warning', 'Sync Error', 'Password Firebase e save hoyni. Internet check korun.');
-        }
     }
 
     async function deleteUser(username) {
