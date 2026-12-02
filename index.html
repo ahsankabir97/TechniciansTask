@@ -1057,7 +1057,7 @@ button {
 
 
 /* ── DAILY SCHEDULE ── */
-#section-duty .duty-subtabs { display:flex; gap:6px; margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.25); padding-bottom:8px; flex-wrap:wrap; }
+#section-duty .duty-subtabs { display:flex; gap:6px; margin-bottom:5px; border-bottom:1px solid rgba(148,163,184,0.25); padding-bottom:5px; flex-wrap:wrap; }
 #section-duty .duty-subtab { background:#f1f5f9 !important; color:#475569 !important; border:1.5px solid rgba(148,163,184,0.35) !important; cursor:pointer; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.4px; padding:7px 12px !important; font-size:0.66rem !important; }
 #section-duty .duty-subtab.active { background:var(--grad-navtab) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 2px 8px rgba(15,92,82,0.30); }
 #dailySchedTable { table-layout:fixed !important; width:100% !important; min-width:0; margin-top:0; }
@@ -1067,7 +1067,7 @@ button {
 #dailySchedTable td { padding:3px 5px; background:#fff !important; border-right:1px solid rgba(148,163,184,0.28); border-bottom:1px solid rgba(71,85,105,0.30); }
 #dailySchedTable td:last-child, #dailySchedTable th:last-child { border-right:none; }
 #dailySchedTable tr:hover td { background:#fff !important; }
-#dailySchedTable td.ds-day { text-align:left; padding-left:8px; font-weight:700; font-size:0.68rem; line-height:1.2; color:var(--navy-mid); }
+#dailySchedTable td.ds-day { text-align:center; padding-left:5px; padding-right:5px; font-weight:700; font-size:0.68rem; line-height:1.2; color:var(--navy-mid); }
 #dutyTable td .duty-sel:disabled { opacity:1; cursor:not-allowed; -webkit-text-fill-color:currentColor; }
 #dailySchedTable td .duty-sel:disabled { opacity:1; cursor:not-allowed; -webkit-text-fill-color:currentColor; }
 #dailySchedTable td .duty-sel { width:100%; min-width:0; max-width:100%; height:28px; font-size:0.68rem; padding:4px 4px; display:block; box-sizing:border-box; }
@@ -1079,7 +1079,7 @@ button {
   #dailySchedTable th { padding:6px 2px; font-size:0.56rem; }
   #dailySchedTable th .ds-time { font-size:0.52rem; }
   #dailySchedTable td { padding:3px 2px; }
-  #dailySchedTable td.ds-day { padding-left:4px; font-size:0.64rem; }
+  #dailySchedTable td.ds-day { padding-left:2px; padding-right:2px; text-align:center; font-size:0.64rem; }
   /* hide the arrow + side padding so the full name fits inside each cell */
   #dailySchedTable td .duty-sel { -webkit-appearance:none; appearance:none; background-image:none; padding:2px 1px; font-size:0.66rem; text-align:center; text-align-last:center; white-space:nowrap; text-overflow:clip; }
 }
@@ -1096,20 +1096,22 @@ html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 
 #section-daily .card-title { margin-bottom:8px; padding-bottom:7px; font-size:0.78rem; }
 
 /* ── DUTY SCHEDULE: COMPACT OVERRIDES ── */
-#section-duty .card { padding:10px 10px 8px !important; }
+#section-duty .card { padding:7px 10px 6px !important; }
 #section-duty .card-title { margin-bottom:8px; padding-bottom:7px; font-size:0.78rem; }
-#section-duty .duty-toolbar { margin-bottom:8px; gap:6px; align-items:center; }
+#section-duty .duty-toolbar { margin-bottom:5px; gap:5px; align-items:center; }
 #section-duty .duty-toolbar .input-group { min-width:0; flex-direction:row; align-items:center; gap:6px; }
 #section-duty .duty-toolbar .input-group > label { display:none; }
 #section-duty .duty-month-nav { gap:4px; }
-#section-duty .duty-month-nav input[type=month] { padding:5px 8px; font-size:0.72rem; }
-#section-duty button { padding:5px 9px !important; font-size:0.64rem !important; border-radius:7px !important; }
-#section-duty .duty-holiday-box { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:6px 8px; margin-bottom:8px; border-radius:9px; }
+#section-duty .duty-month-nav input[type=month] { padding:3px 8px; font-size:0.7rem; }
+#section-duty button { padding:3px 8px !important; font-size:0.62rem !important; border-radius:7px !important; }
+#section-duty .duty-holiday-box { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:4px 8px; margin-bottom:5px; border-radius:9px; }
 #section-duty .duty-holiday-box .hb-title { margin:0; font-size:0.6rem; white-space:nowrap; }
 #section-duty .duty-holiday-box .hb-row { flex:1; gap:5px; min-width:220px; flex-wrap:nowrap; }
-#section-duty .duty-holiday-box input { padding:5px 8px; font-size:0.7rem; border-radius:7px; }
+#section-duty .duty-holiday-box input { padding:3px 8px; font-size:0.68rem; border-radius:7px; }
 #section-duty .duty-holiday-box input[type=date] { width:128px; flex:none; }
 #section-duty .duty-holiday-box input[type=text] { min-width:80px; }
+/* Add button: small, not full-width (overrides the global .btn-assign size) */
+#section-duty .duty-holiday-box .btn-assign { width:auto; max-width:none; min-height:0; margin:0; flex:none; padding:3px 14px !important; }
 #section-duty .table-scroll-wrap table, #dutyTable { min-width:0; margin-top:0; }
 #dutyTable th { padding:6px 5px; font-size:0.58rem; }
 #dutyTable td { padding:3px 5px; font-size:0.66rem; }
@@ -1131,6 +1133,30 @@ html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 
 .duty-off-chip { margin:1px; padding:2px 8px; font-size:0.64rem; }
 .duty-empty { padding:12px; font-size:0.72rem; }
 #section-duty .duty-note { margin-top:6px !important; font-size:0.56rem !important; line-height:1.35 !important; }
+/* Mobile: Extra Holiday box fits the screen width (title on top, date + name + Add on one line) */
+#section-duty .duty-holiday-box { min-width:0; max-width:100%; box-sizing:border-box; }
+@media (max-width:600px){
+  #section-duty .duty-holiday-box { gap:3px 6px; padding:4px 6px; }
+  #section-duty .duty-holiday-box .hb-title { width:100%; font-size:0.58rem; }
+  #section-duty .duty-holiday-box .hb-row { flex:1 1 100%; width:100%; min-width:0; gap:4px; }
+  #section-duty .duty-holiday-box input[type=date] { width:112px; min-width:0; flex:none; padding:3px 4px; font-size:0.64rem; }
+  #section-duty .duty-holiday-box input[type=text] { flex:1 1 0; width:0; min-width:0; padding:3px 6px; font-size:0.64rem; }
+  #section-duty .duty-holiday-box .btn-assign { padding:3px 10px !important; font-size:0.6rem !important; gap:4px; }
+}
+/* Mobile: Offday Duty table fits the screen (short headers, no select arrow, small centered chips) */
+#dutyTable .ds-short { display:none; }
+@media (max-width:600px){
+  #dutyTable .ds-full { display:none; }
+  #dutyTable .ds-short { display:inline; }
+  #dutyTable th:nth-child(1), #dutyTable th:nth-child(2), #dutyTable th:nth-child(3), #dutyTable th:nth-child(4) { width:25%; }
+  #dutyTable th { padding:6px 2px; font-size:0.56rem; }
+  #dutyTable td { padding:3px 2px; }
+  #dutyTable td.duty-date { padding-left:4px; font-size:0.62rem; }
+  #dutyTable td .duty-sel { -webkit-appearance:none; appearance:none; background-image:none; padding:2px 1px; font-size:0.62rem; text-align:center; text-align-last:center; white-space:nowrap; text-overflow:clip; }
+  #dutyTable td.duty-off-cell { text-align:center; }
+  #dutyTable .duty-off-chip { display:block; box-sizing:border-box; max-width:100%; margin:2px auto; padding:2px 4px; font-size:0.58rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #dutyTable .duty-badge { padding:1px 4px; font-size:0.48rem; }
+}
 
 
 
@@ -1726,7 +1752,7 @@ header,.bottom-tab-bar{background-image:
         <div class="table-scroll-wrap">
             <table id="dutyTable">
                 <thead>
-                    <tr><th>Date</th><th>Technician-1</th><th>Technician-2</th><th>Weekly Off</th></tr>
+                    <tr><th>Date</th><th><span class="ds-full">Technician-1</span><span class="ds-short">Tech-1</span></th><th><span class="ds-full">Technician-2</span><span class="ds-short">Tech-2</span></th><th><span class="ds-full">Weekly Off</span><span class="ds-short">Off</span></th></tr>
                 </thead>
                 <tbody id="dutyBody"></tbody>
             </table>
