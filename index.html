@@ -1082,6 +1082,8 @@ button {
   /* hide the arrow + side padding so the full name fits inside each cell */
   #dailySchedTable td .duty-sel { -webkit-appearance:none; appearance:none; background-image:none; padding:2px 1px; font-size:0.66rem; text-align:center; text-align-last:center; white-space:nowrap; text-overflow:clip; }
 }
+#section-duty button.duty-dl-btn { padding:3px 8px !important; font-size:0.56rem !important; border-radius:6px !important; background:var(--grad-navtab) !important; color:#fff !important; border:none !important; cursor:pointer; font-weight:800 !important; gap:4px !important; box-shadow:none !important; text-transform:uppercase; letter-spacing:0.3px; }
+#section-duty button.duty-dl-btn:hover { filter:brightness(1.15); }
 /* Daily Duty Schedule fits the screen: no page scrolling while it is open */
 html.daily-fit, html.daily-fit body { overflow:hidden !important; height:100%; }
 html.daily-fit .container { padding-bottom:0; }
@@ -1703,7 +1705,7 @@ header,.bottom-tab-bar{background-image:
                 </div>
             </div>
             <div style="margin-left:auto;">
-                <button class="btn-assign" onclick="dutyDownloadImage()" title="Download full month schedule as image"><i class="fas fa-image"></i> Download Image</button>
+                <button class="duty-dl-btn" onclick="dutyDownloadImage()" title="Download full month schedule as image"><i class="fas fa-image"></i> Image</button>
             </div>
             <div id="dutyRestoreWrap" style="display:none;">
                 <button class="duty-nav-btn" onclick="dutyRestoreHidden()"><i class="fas fa-undo"></i> <span id="dutyRestoreTxt">Restore holidays</span></button>
@@ -1742,7 +1744,10 @@ header,.bottom-tab-bar{background-image:
                     <button class="duty-nav-btn" onclick="dailyShiftMonth(1)" title="Next month"><i class="fas fa-chevron-right"></i></button>
                 </div>
             </div>
-            <div id="dailyReadOnlyTag" style="display:none;margin-left:auto;font-family:'Outfit',sans-serif;font-size:0.66rem;font-weight:800;color:#b45309;background:rgba(180,83,9,0.10);border:1px solid rgba(180,83,9,0.25);border-radius:8px;padding:5px 10px;"><i class="fas fa-lock"></i> View only</div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+            <button class="duty-dl-btn" onclick="dailyDownloadImage()" title="Download this month's daily schedule as image"><i class="fas fa-image"></i> Image</button>
+            <div id="dailyReadOnlyTag" style="display:none;font-family:'Outfit',sans-serif;font-size:0.66rem;font-weight:800;color:#b45309;background:rgba(180,83,9,0.10);border:1px solid rgba(180,83,9,0.25);border-radius:8px;padding:5px 10px;"><i class="fas fa-lock"></i> View only</div>
+            </div>
         </div>
         <div class="table-scroll-wrap">
             <table id="dailySchedTable">
@@ -2063,6 +2068,13 @@ header,.bottom-tab-bar{background-image:
         } else {
             tabEl.classList.remove('is-admin-visible');
         }
+        // Back button: hidden for every technician login
+        document.querySelectorAll('.back-row').forEach(el => {
+            el.style.display = (currentUser && currentUser.role === 'technician') ? 'none' : '';
+        });
+        // Image download buttons: Admin, Sumon & Alamin only
+        const canImg = (typeof canManageDuty === 'function') && canManageDuty(currentUser);
+        document.querySelectorAll('.duty-dl-btn').forEach(el => { el.style.display = canImg ? '' : 'none'; });
         const dutyTab = document.getElementById('tab-duty');
         if (dutyTab) {
             if (typeof canManageDuty === 'function' && canManageDuty(currentUser)) dutyTab.classList.add('is-duty-visible');
@@ -2813,6 +2825,7 @@ loadLeaveEntries();
 
     // Download the whole month's duty schedule as one PNG image
     async function dutyDownloadImage() {
+        if (!canManageDuty(currentUser)) return;
         const month = dutyState.month || document.getElementById('dutyMonth').value;
         if (!month) return;
         const [y, m] = month.split('-').map(Number);
@@ -3158,6 +3171,105 @@ loadLeaveEntries();
             }).join('');
             return `<tr><td class="ds-day"><span class="ds-full">${d.label}</span><span class="ds-short">${d.short}</span></td>${cells}</tr>`;
         }).join('');
+    }
+
+    async function dailyDownloadImage() {
+        if (!canManageDuty(currentUser)) return;
+        const month = dailyMonthLoaded || dailyCurrentMonth();
+        const [y, m] = month.split('-').map(Number);
+        try { await document.fonts.ready; } catch (e) {}
+        const S = 2, PAD = 20, HEAD = 62, TH = 46, RH = 40, FOOT = 26;
+        const cols = [
+            { t: 'Day', w: 140 },
+            { t: 'Technician-1', time: '9:00 AM', w: 175 },
+            { t: 'Technician-2', time: '9:00 AM', w: 175 },
+            { t: 'Technician-3', time: '10:00 AM', w: 175 },
+            { t: 'Technician-4', time: '10:30 AM', w: 175 }
+        ];
+        const TW = cols.reduce((a, c) => a + c.w, 0);
+        const W = TW + PAD * 2;
+        const H = PAD + HEAD + TH + DAILY_DAYS.length * RH + FOOT + PAD;
+        const cv = document.createElement('canvas');
+        cv.width = W * S; cv.height = H * S;
+        const c = cv.getContext('2d');
+        c.scale(S, S);
+        const FF = "'Outfit', 'Segoe UI', Arial, sans-serif";
+        const rr = (x, yy, w, h, r) => {
+            c.beginPath();
+            c.moveTo(x + r, yy); c.arcTo(x + w, yy, x + w, yy + h, r);
+            c.arcTo(x + w, yy + h, x, yy + h, r); c.arcTo(x, yy + h, x, yy, r);
+            c.arcTo(x, yy, x + w, yy, r); c.closePath();
+        };
+        c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+
+        // title bar
+        const monthName = new Date(y, m - 1, 1).toLocaleString('en-GB', { month: 'long' });
+        const gr = c.createLinearGradient(PAD, 0, PAD + TW, 0);
+        gr.addColorStop(0, '#0f172a'); gr.addColorStop(0.55, '#123a52'); gr.addColorStop(1, '#0f5c52');
+        c.fillStyle = gr; rr(PAD, PAD, TW, HEAD - 8, 10); c.fill();
+        c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.font = `800 20px ${FF}`; c.fillText('DAILY DUTY SCHEDULE', PAD + 16, PAD + (HEAD - 8) / 2);
+        c.textAlign = 'right'; c.font = `600 17px ${FF}`;
+        c.fillText(`${monthName} ${y}`, PAD + TW - 16, PAD + (HEAD - 8) / 2);
+
+        // header row
+        let ty = PAD + HEAD;
+        c.fillStyle = '#1e293b'; c.fillRect(PAD, ty, TW, TH);
+        let cx = PAD;
+        cols.forEach(col => {
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            const mx = cx + col.w / 2;
+            if (col.time) {
+                c.font = `700 12px ${FF}`; c.fillStyle = '#e2e8f0'; c.fillText(col.t.toUpperCase(), mx, ty + TH / 2 - 8);
+                c.font = `700 11px ${FF}`; c.fillStyle = '#5eead4'; c.fillText(col.time, mx, ty + TH / 2 + 9);
+            } else {
+                c.font = `700 12px ${FF}`; c.fillStyle = '#e2e8f0'; c.fillText(col.t.toUpperCase(), mx, ty + TH / 2 + 0.5);
+            }
+            cx += col.w;
+        });
+        ty += TH;
+        const gridTop = ty;
+
+        DAILY_DAYS.forEach((d, i) => {
+            const ry = ty + i * RH;
+            const row = dailyState[d.key] || {};
+            c.fillStyle = '#334155'; c.textAlign = 'left'; c.textBaseline = 'middle';
+            c.font = `800 14px ${FF}`; c.fillText(d.label, PAD + 14, ry + RH / 2 + 0.5);
+            let x = PAD + cols[0].w;
+            DAILY_COLS.forEach((k, ci) => {
+                const w = cols[ci + 1].w;
+                const u = row[k] || '';
+                const nm = u ? dutyNameOf(u) : '';
+                if (nm) { c.fillStyle = dutyColorOf(u) + '14'; c.fillRect(x, ry, w, RH); }
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.font = nm ? `700 15px ${FF}` : `400 14px ${FF}`;
+                c.fillStyle = nm ? dutyColorOf(u) : '#94a3b8';
+                c.fillText(nm || '—', x + w / 2, ry + RH / 2 + 0.5);
+                x += w;
+            });
+            c.fillStyle = i === DAILY_DAYS.length - 1 ? '#1e293b' : 'rgba(148,163,184,0.45)';
+            c.fillRect(PAD, ry + RH - 1, TW, i === DAILY_DAYS.length - 1 ? 3 : 1);
+        });
+        ty += DAILY_DAYS.length * RH;
+
+        // vertical lines + border
+        c.fillStyle = 'rgba(148,163,184,0.45)';
+        let vx = PAD;
+        cols.forEach((col, i) => { if (i > 0) c.fillRect(vx - 0.5, gridTop, 1, ty - gridTop); vx += col.w; });
+        c.strokeStyle = '#1e293b'; c.lineWidth = 1.5;
+        c.strokeRect(PAD, gridTop - TH, TW, ty - gridTop + TH);
+
+        c.fillStyle = '#94a3b8'; c.font = `500 10px ${FF}`; c.textAlign = 'right'; c.textBaseline = 'middle';
+        c.fillText('Generated ' + new Date().toLocaleDateString('en-GB'), PAD + TW, ty + FOOT / 2 + 2);
+
+        cv.toBlob(blob => {
+            if (!blob) { showPopup('warning', 'Failed', 'Image banano gelo na.'); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `daily-duty-schedule-${y}-${dutyPad(m)}.png`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }, 'image/png');
     }
 
     async function dailySetCell(sel) {
