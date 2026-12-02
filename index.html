@@ -1185,7 +1185,8 @@ html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 
 header,.bottom-tab-bar{background-image:
  repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px),
  linear-gradient(135deg,#0f172a 0%,#123a52 55%,#0f5c52 100%) !important;}
-</style></head>
+</style><script>if(window.parent===window){var st=document.createElement("style");st.textContent=".inv-back-btn,.back-row{display:none !important}";document.head.appendChild(st);}</script>
+</head>
 <body>
 
 <!-- LOGIN SCREEN -->
@@ -1757,9 +1758,6 @@ header,.bottom-tab-bar{background-image:
                 <tbody id="dutyBody"></tbody>
             </table>
         </div>
-        <div class="duty-note" style="color:var(--muted);font-family:'Outfit',sans-serif;">
-            <i class="fas fa-info-circle"></i> Friday &amp; Saturday and government/added holidays auto-appear. Cell e click kore technician select korun. Je technician kono duty te thakbe na, tar naam auto <b>Weekly Off</b> e chole jabe (consecutive din gulor group onujayi).
-        </div>
         </div><!-- end #dutyPaneOff -->
 
         <div id="dutyPaneDaily" style="display:none;">
@@ -1790,9 +1788,6 @@ header,.bottom-tab-bar{background-image:
                 </thead>
                 <tbody id="dailySchedBody"></tbody>
             </table>
-        </div>
-        <div class="duty-note" style="color:var(--muted);font-family:'Outfit',sans-serif;">
-            <i class="fas fa-info-circle"></i> Month change kore ager/porer month er daily schedule dekha jabe. Admin, Sumon &amp; Alamin schedule change korte parbe. Ekoi din e ekoi technician duita column e deya jabe na.
         </div>
         </div><!-- end #dutyPaneDaily -->
     </div>
@@ -4307,3 +4302,4 @@ function toggleDeleteModeAtm() {
 </script>
 </body>
 </html>
+
