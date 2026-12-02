@@ -1055,6 +1055,31 @@ button {
 .duty-off-chip { display:inline-block; margin:2px; padding:4px 11px; border-radius:20px; font-weight:800; font-size:0.72rem; color:#fff; background:linear-gradient(135deg,#475569,#334155); }
 .duty-empty { text-align:center; padding:22px; color:var(--muted); font-size:0.78rem; }
 
+
+/* ── DAILY SCHEDULE ── */
+#section-duty .duty-subtabs { display:flex; gap:6px; margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.25); padding-bottom:8px; flex-wrap:wrap; }
+#section-duty .duty-subtab { background:#f1f5f9 !important; color:#475569 !important; border:1.5px solid rgba(148,163,184,0.35) !important; cursor:pointer; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.4px; padding:7px 12px !important; font-size:0.66rem !important; }
+#section-duty .duty-subtab.active { background:var(--grad-navtab) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 2px 8px rgba(15,92,82,0.30); }
+#dailySchedTable { table-layout:fixed !important; width:100% !important; min-width:0; margin-top:0; }
+#dailySchedTable th { padding:10px 5px; font-size:0.72rem; }
+#dailySchedTable th .ds-time { display:block; margin-top:3px; font-size:0.68rem; font-weight:700; color:#5eead4; letter-spacing:0.4px; }
+#dailySchedTable th:nth-child(1) { width:17%; }
+#dailySchedTable td { padding:5px 6px; background:#fff !important; border-right:1px solid rgba(148,163,184,0.28); border-bottom:1px solid rgba(71,85,105,0.30); }
+#dailySchedTable td:last-child, #dailySchedTable th:last-child { border-right:none; }
+#dailySchedTable tr:hover td { background:#fff !important; }
+#dailySchedTable td.ds-day { text-align:left; padding-left:10px; font-weight:800; font-size:0.88rem; color:var(--navy-mid); }
+#dailySchedTable td .duty-sel:disabled { opacity:1; cursor:not-allowed; -webkit-text-fill-color:currentColor; }
+#dailySchedTable td .duty-sel { width:100%; min-width:0; max-width:100%; height:38px; font-size:0.86rem; padding:6px 6px; display:block; box-sizing:border-box; }
+/* Daily Duty Schedule fits the screen: no page scrolling while it is open */
+html.daily-fit, html.daily-fit body { overflow:hidden !important; height:100%; }
+html.daily-fit .container { padding-bottom:0; }
+#dutyPaneDaily .table-scroll-wrap { overflow:visible; }
+html.daily-fit #dailySchedTable th { padding:6px 5px; }
+html.daily-fit #dailySchedTable td { height:var(--ds-row,44px); padding:2px 6px; }
+html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 8px); }
+#section-daily .card { padding:10px 10px 8px !important; }
+#section-daily .card-title { margin-bottom:8px; padding-bottom:7px; font-size:0.78rem; }
+
 /* ── DUTY SCHEDULE: COMPACT OVERRIDES ── */
 #section-duty .card { padding:10px 10px 8px !important; }
 #section-duty .card-title { margin-bottom:8px; padding-bottom:7px; font-size:0.78rem; }
@@ -1650,7 +1675,11 @@ header,.bottom-tab-bar{background-image:
 
 <div class="dashboard-section" id="section-duty">
     <div class="card" style="border-top:3px solid #0d9488;">
-        <div class="card-title" style="color:#0d9488;"><i class="fas fa-calendar-alt"></i> DUTY SCHEDULE</div>
+        <div class="duty-subtabs">
+            <button type="button" class="duty-subtab active" id="dutySubOff" onclick="dutySwitchPane('off')"><i class="fas fa-calendar-alt"></i> Offday Duty Schedule</button>
+            <button type="button" class="duty-subtab" id="dutySubDaily" onclick="dutySwitchPane('daily')"><i class="fas fa-clock"></i> Daily Duty Schedule</button>
+        </div>
+        <div id="dutyPaneOff">
 
         <div class="duty-toolbar">
             <div class="input-group">
@@ -1689,6 +1718,38 @@ header,.bottom-tab-bar{background-image:
         <div class="duty-note" style="color:var(--muted);font-family:'Outfit',sans-serif;">
             <i class="fas fa-info-circle"></i> Friday &amp; Saturday and government/added holidays auto-appear. Cell e click kore technician select korun. Je technician kono duty te thakbe na, tar naam auto <b>Weekly Off</b> e chole jabe (consecutive din gulor group onujayi).
         </div>
+        </div><!-- end #dutyPaneOff -->
+
+        <div id="dutyPaneDaily" style="display:none;">
+        <div class="duty-toolbar">
+            <div class="input-group">
+                <label><i class="fas fa-calendar"></i> Month</label>
+                <div class="duty-month-nav">
+                    <button class="duty-nav-btn" onclick="dailyShiftMonth(-1)" title="Previous month"><i class="fas fa-chevron-left"></i></button>
+                    <input type="month" id="dailyMonth" onchange="dailyLoad()">
+                    <button class="duty-nav-btn" onclick="dailyShiftMonth(1)" title="Next month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div id="dailyReadOnlyTag" style="display:none;margin-left:auto;font-family:'Outfit',sans-serif;font-size:0.66rem;font-weight:800;color:#b45309;background:rgba(180,83,9,0.10);border:1px solid rgba(180,83,9,0.25);border-radius:8px;padding:5px 10px;"><i class="fas fa-lock"></i> View only</div>
+        </div>
+        <div class="table-scroll-wrap">
+            <table id="dailySchedTable">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Technician-1<span class="ds-time">9:00 AM</span></th>
+                        <th>Technician-2<span class="ds-time">9:00 AM</span></th>
+                        <th>Technician-3<span class="ds-time">10:00 AM</span></th>
+                        <th>Technician-4<span class="ds-time">10:30 AM</span></th>
+                    </tr>
+                </thead>
+                <tbody id="dailySchedBody"></tbody>
+            </table>
+        </div>
+        <div class="duty-note" style="color:var(--muted);font-family:'Outfit',sans-serif;">
+            <i class="fas fa-info-circle"></i> Month change kore ager/porer month er daily schedule dekha jabe. Admin, Sumon &amp; Alamin schedule change korte parbe. Ekoi din e ekoi technician duita column e deya jabe na.
+        </div>
+        </div><!-- end #dutyPaneDaily -->
     </div>
 </div>
 
@@ -1887,6 +1948,7 @@ header,.bottom-tab-bar{background-image:
         <span class="tab-label">Duty</span>
     </button>
 
+
 </nav>
 
 </div><!-- end #mainApp -->
@@ -1994,6 +2056,7 @@ header,.bottom-tab-bar{background-image:
             if (typeof canManageDuty === 'function' && canManageDuty(currentUser)) dutyTab.classList.add('is-duty-visible');
             else dutyTab.classList.remove('is-duty-visible');
         }
+
     }
     // Recurring safety net: re-assert every 2s regardless of what else is happening in the app.
     setInterval(enforceManageTabVisibility, 2000);
@@ -2228,6 +2291,7 @@ loadLeaveEntries();
 
     function logout() {
         currentUser = null;
+        document.documentElement.classList.remove('daily-fit');
         clearSession();
         try { localStorage.removeItem('dash_last_section'); } catch(e) {}
         enforceManageTabVisibility(); // currentUser is now null -> always hides immediately on logout
@@ -2576,6 +2640,20 @@ loadLeaveEntries();
     function canManageDuty(user) {
         return !!user && DUTY_ACCESS.includes(String(user.username || '').trim().toLowerCase());
     }
+    // 4 distinct colours, one per technician (fallback palette for any technician added later)
+    const DUTY_COLORS = { sumon: '#0f766e', alamin: '#1d4ed8', nahid: '#7e22ce', fahim: '#c2410c' };
+    const DUTY_FALLBACK_COLORS = ['#be123c', '#a16207', '#0e7490', '#4d7c0f', '#475569'];
+    function dutyColorOf(username) {
+        const k = String(username || '').toLowerCase();
+        if (DUTY_COLORS[k]) return DUTY_COLORS[k];
+        const idx = USER_ACCOUNTS.filter(u => u.role === 'technician').findIndex(u => u.username === k);
+        return DUTY_FALLBACK_COLORS[(idx < 0 ? 0 : idx) % DUTY_FALLBACK_COLORS.length];
+    }
+    function dutySelStyle(username) {
+        if (!username) return '';
+        const c = dutyColorOf(username);
+        return `color:${c};border-color:${c};background:${c}14;font-weight:800;`;
+    }
     function dutyPad(n) { return String(n).padStart(2, '0'); }
     function dutyDefaultMonth() { const n = new Date(); return n.getFullYear() + '-' + dutyPad(n.getMonth() + 1); }
     function dutyNameOf(username) {
@@ -2695,7 +2773,7 @@ loadLeaveEntries();
             let offHtml = '<span style="color:var(--soft);">—</span>';
             if (assigned.size) {
                 const offs = techs.filter(t => !assigned.has(t.username));
-                offHtml = offs.length ? offs.map(t => `<span class="duty-off-chip">${escapeHtml(dutyNameOf(t.username))}</span>`).join('') : '<span style="color:var(--soft);">—</span>';
+                offHtml = offs.length ? offs.map(t => `<span class="duty-off-chip" style="background:${dutyColorOf(t.username)};">${escapeHtml(dutyNameOf(t.username))}</span>`).join('') : '<span style="color:var(--soft);">—</span>';
             }
             g.forEach((r, i) => {
                 const v = dutyState.data[r.key] || { t1: '', t2: '' };
@@ -2705,8 +2783,8 @@ loadLeaveEntries();
                     let opts = '<option value="">— Select —</option>';
                     const names = techs.map(t => t.username);
                     if (cur && !names.includes(cur)) names.push(cur); // keep a since-removed technician visible
-                    names.forEach(u => { opts += `<option value="${escapeHtml(u)}" ${u === cur ? 'selected' : ''} ${u === oth ? 'disabled' : ''}>${escapeHtml(dutyNameOf(u))}</option>`; });
-                    return `<select class="duty-sel ${cur ? 'filled' : ''}" data-date="${r.key}" data-col="${col}" onchange="dutySetCell(this)">${opts}</select>`;
+                    names.forEach(u => { opts += `<option value="${escapeHtml(u)}" style="color:${dutyColorOf(u)};font-weight:700;" ${u === cur ? 'selected' : ''} ${u === oth ? 'disabled' : ''}>${escapeHtml(dutyNameOf(u))}</option>`; });
+                    return `<select class="duty-sel ${cur ? 'filled' : ''}" style="${dutySelStyle(cur)}" data-date="${r.key}" data-col="${col}" onchange="dutySetCell(this)">${opts}</select>`;
                 };
                 html += `<tr class="${i === g.length - 1 ? 'duty-grp-end' : ''}">
                     <td class="duty-date ${r.hol.length ? 'is-holiday' : ''}">${r.d}/${m}/${y}
@@ -2782,7 +2860,7 @@ loadLeaveEntries();
         gr.addColorStop(0, '#0f172a'); gr.addColorStop(0.55, '#123a52'); gr.addColorStop(1, '#0f5c52');
         c.fillStyle = gr; rr(PAD, PAD, TW, HEAD - 8, 10); c.fill();
         c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.textBaseline = 'middle';
-        c.font = `800 20px ${FF}`; c.fillText('DUTY SCHEDULE', PAD + 16, PAD + (HEAD - 8) / 2);
+        c.font = `800 20px ${FF}`; c.fillText('OFFDAY DUTY SCHEDULE', PAD + 16, PAD + (HEAD - 8) / 2);
         c.textAlign = 'right'; c.font = `600 17px ${FF}`;
         c.fillText(`${monthName} ${y}`, PAD + TW - 16, PAD + (HEAD - 8) / 2);
 
@@ -2804,7 +2882,7 @@ loadLeaveEntries();
             const gh = g.length * RH;
             const assigned = new Set();
             g.forEach(r => { const v = dutyState.data[r.key] || {}; if (v.t1) assigned.add(v.t1); if (v.t2) assigned.add(v.t2); });
-            const offs = assigned.size ? techs.filter(t => !assigned.has(t.username)).map(t => dutyNameOf(t.username)) : [];
+            const offs = assigned.size ? techs.filter(t => !assigned.has(t.username)).map(t => ({ n: dutyNameOf(t.username), col: dutyColorOf(t.username) })) : [];
 
             g.forEach((r, i) => {
                 const ry = ty + i * RH;
@@ -2829,10 +2907,10 @@ loadLeaveEntries();
                 ['t1', 't2'].forEach((k, ci) => {
                     const w = cols[ci + 1].w;
                     const nm = v[k] ? dutyNameOf(v[k]) : '';
-                    if (nm) { c.fillStyle = 'rgba(13,148,136,0.08)'; c.fillRect(x, ry, w, RH); }
+                    if (nm) { c.fillStyle = dutyColorOf(v[k]) + '14'; c.fillRect(x, ry, w, RH); }
                     c.textAlign = 'center'; c.textBaseline = 'middle';
                     c.font = nm ? `700 14px ${FF}` : `400 14px ${FF}`;
-                    c.fillStyle = nm ? '#0f766e' : '#94a3b8';
+                    c.fillStyle = nm ? dutyColorOf(v[k]) : '#94a3b8';
                     c.fillText(nm || '—', x + w / 2, ry + RH / 2 + 0.5);
                     x += w;
                 });
@@ -2849,10 +2927,10 @@ loadLeaveEntries();
             c.font = `700 11px ${FF}`;
             if (offs.length) {
                 const lines = []; let line = [], lw = 0;
-                offs.forEach(n => {
-                    const w = c.measureText(n).width + 16 + 4;
+                offs.forEach(o => {
+                    const w = c.measureText(o.n).width + 16 + 4;
                     if (line.length && lw + w > ow - 16) { lines.push(line); line = []; lw = 0; }
-                    line.push({ n, w }); lw += w;
+                    line.push({ n: o.n, col: o.col, w }); lw += w;
                 });
                 lines.push(line);
                 const LH = 22;
@@ -2860,7 +2938,7 @@ loadLeaveEntries();
                 lines.forEach(ln => {
                     const tot = ln.reduce((a, o) => a + o.w, 0) - 4;
                     let xx = ox + (ow - tot) / 2;
-                    ln.forEach(o => { pill(o.n, xx, yy, 18, '#475569', '#fff', `700 11px ${FF}`); xx += o.w; });
+                    ln.forEach(o => { pill(o.n, xx, yy, 18, o.col, '#fff', `700 11px ${FF}`); xx += o.w; });
                     yy += LH;
                 });
             } else {
@@ -2942,6 +3020,149 @@ loadLeaveEntries();
         } catch (e) { showPopup('warning', 'Failed', 'Restore kora gelo na.'); }
     }
 
+    // ═══════════════════════════════════════════════════════
+    // DAILY SCHEDULE  (Sunday–Thursday, 4 technicians/day, saved per month; view/edit: Admin, Sumon & Alamin)
+    // ═══════════════════════════════════════════════════════
+    const DAILY_DAYS = [
+        { key: 'sun', label: 'Sunday' }, { key: 'mon', label: 'Monday' }, { key: 'tue', label: 'Tuesday' },
+        { key: 'wed', label: 'Wednesday' }, { key: 'thu', label: 'Thursday' }
+    ];
+    const DAILY_COLS = ['c1', 'c2', 'c3', 'c4']; // times: 9:00, 9:00, 10:00, 10:30 (shown in the header)
+    let dailyState = {};
+    let dailyPollTimer = null;
+
+    // Fit the Daily Duty Schedule exactly into the visible screen (rows stretch/shrink) so the page never scrolls.
+    function dailyFit() {
+        const sec = document.getElementById('section-duty');
+        const pane = document.getElementById('dutyPaneDaily');
+        const on = !!(sec && sec.classList.contains('active') && pane && pane.style.display !== 'none' && currentUser);
+        document.documentElement.classList.toggle('daily-fit', on);
+        if (!on) return;
+        window.scrollTo(0, 0);
+        const table = document.getElementById('dailySchedTable');
+        const nav = document.querySelector('.bottom-tab-bar');
+        const note = pane.querySelector('.duty-note');
+        const top = table.getBoundingClientRect().top;
+        const avail = window.innerHeight - (nav ? nav.offsetHeight : 0) - top - (note ? note.offsetHeight + 6 : 0) - 24;
+        const rowH = Math.max(30, Math.min(56, Math.floor((avail - table.tHead.offsetHeight) / DAILY_DAYS.length)));
+        table.style.setProperty('--ds-row', rowH + 'px');
+    }
+    window.addEventListener('resize', () => { try { dailyFit(); } catch (e) {} });
+    window.addEventListener('orientationchange', () => setTimeout(() => { try { dailyFit(); } catch (e) {} }, 250));
+
+    function dutySwitchPane(which) {
+        const off = which !== 'daily';
+        document.getElementById('dutyPaneOff').style.display = off ? '' : 'none';
+        document.getElementById('dutyPaneDaily').style.display = off ? 'none' : '';
+        document.getElementById('dutySubOff').classList.toggle('active', off);
+        document.getElementById('dutySubDaily').classList.toggle('active', !off);
+        if (off) { if (dailyPollTimer) { clearInterval(dailyPollTimer); dailyPollTimer = null; } dutyLoad(true); }
+        else dailyInit();
+        dailyFit(); requestAnimationFrame(dailyFit);
+    }
+
+    async function dailyInit() {
+        if (!canManageDuty(currentUser)) return;
+        dailyCurrentMonth();
+        await dailyLoad();
+        if (dailyPollTimer) clearInterval(dailyPollTimer);
+        dailyPollTimer = setInterval(() => {
+            const sec = document.getElementById('section-duty');
+            const pane = document.getElementById('dutyPaneDaily');
+            if (!sec || !sec.classList.contains('active') || !pane || pane.style.display === 'none' || !canManageDuty(currentUser)) {
+                clearInterval(dailyPollTimer); dailyPollTimer = null; return;
+            }
+            const ae = document.activeElement;
+            if (ae && ae.classList && ae.classList.contains('duty-sel')) return;
+            dailyLoad(true);
+        }, 20000);
+    }
+
+    // Only Sumon & Alamin may change the daily schedule; everyone else with Duty access sees it read-only.
+    const DAILY_EDIT_ACCESS = ['admin', 'sumon', 'alamin'];
+    function canEditDaily(user) {
+        return !!user && DAILY_EDIT_ACCESS.includes(String(user.username || '').trim().toLowerCase());
+    }
+    let dailyMonthLoaded = '';
+
+    function dailyCurrentMonth() {
+        const mi = document.getElementById('dailyMonth');
+        if (!mi.value) mi.value = dutyDefaultMonth();
+        return mi.value;
+    }
+
+    function dailyShiftMonth(delta) {
+        const mi = document.getElementById('dailyMonth');
+        const [y, m] = (mi.value || dutyDefaultMonth()).split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        mi.value = d.getFullYear() + '-' + dutyPad(d.getMonth() + 1);
+        dailyLoad();
+    }
+
+    async function dailyLoad(silent) {
+        const month = dailyCurrentMonth();
+        try {
+            let data = await fbGet('dailyScheduleMonthly/' + month);
+            // one-time carry-over: the first version stored a single weekly schedule (no month); move it into this month
+            if (!data && month === dutyDefaultMonth()) {
+                const legacy = await fbGet('dailySchedule');
+                if (legacy && typeof legacy === 'object' && DAILY_DAYS.some(d => legacy[d.key])) {
+                    data = {};
+                    DAILY_DAYS.forEach(d => { if (legacy[d.key]) data[d.key] = legacy[d.key]; });
+                    await fbSet('dailyScheduleMonthly/' + month, data);
+                }
+            }
+            if (document.getElementById('dailyMonth').value !== month) return; // user already switched month
+            dailyState = data || {};
+        } catch (e) {
+            if (!silent) showPopup('warning', 'Load failed', 'Daily schedule load kora gelo na. Internet check korun.');
+            if (dailyMonthLoaded !== month) dailyState = {};
+        }
+        dailyMonthLoaded = month;
+        dailyRender();
+        dailyFit();
+    }
+
+    function dailyRender() {
+        const body = document.getElementById('dailySchedBody');
+        if (!body) return;
+        const canEdit = canEditDaily(currentUser);
+        const tag = document.getElementById('dailyReadOnlyTag');
+        if (tag) tag.style.display = canEdit ? 'none' : 'inline-flex';
+        const techs = activeUsersByRole('technician').map(t => t.username);
+        body.innerHTML = DAILY_DAYS.map(d => {
+            const row = dailyState[d.key] || {};
+            const chosen = DAILY_COLS.map(c => row[c] || '');
+            const cells = DAILY_COLS.map((c, ci) => {
+                const cur = chosen[ci];
+                const names = techs.slice();
+                if (cur && !names.includes(cur)) names.push(cur); // keep a since-removed technician visible
+                let opts = '<option value="">— Select —</option>';
+                names.forEach(u => {
+                    const taken = chosen.some((v, vi) => vi !== ci && v === u);
+                    opts += `<option value="${escapeHtml(u)}" style="color:${dutyColorOf(u)};font-weight:700;" ${u === cur ? 'selected' : ''} ${taken ? 'disabled' : ''}>${escapeHtml(dutyNameOf(u))}</option>`;
+                });
+                return `<td><select class="duty-sel ${cur ? 'filled' : ''}" style="${dutySelStyle(cur)}" data-day="${d.key}" data-col="${c}" onchange="dailySetCell(this)" ${canEdit ? '' : 'disabled'}>${opts}</select></td>`;
+            }).join('');
+            return `<tr><td class="ds-day">${d.label}</td>${cells}</tr>`;
+        }).join('');
+    }
+
+    async function dailySetCell(sel) {
+        if (!canEditDaily(currentUser)) { showPopup('warning', 'Access Denied', 'Only Admin, Sumon & Alamin can change the daily schedule.'); dailyRender(); return; }
+        const month = dailyMonthLoaded || dailyCurrentMonth();
+        const day = sel.dataset.day, col = sel.dataset.col;
+        const row = Object.assign({ c1: '', c2: '', c3: '', c4: '' }, dailyState[day] || {});
+        row[col] = sel.value;
+        const vals = DAILY_COLS.map(c => row[c]).filter(Boolean);
+        if (new Set(vals).size !== vals.length) { showPopup('warning', 'Duplicate', 'Ekoi din e ekoi technician duita column e deya jabe na.'); dailyRender(); return; }
+        const hasAny = vals.length > 0;
+        if (hasAny) dailyState[day] = row; else delete dailyState[day];
+        dailyRender();
+        try { await fbSet(`dailyScheduleMonthly/${month}/${day}`, hasAny ? row : null); }
+        catch (e) { showPopup('warning', 'Save failed', 'Save hoyni — internet check kore abar try korun.'); dailyLoad(true); }
+    }
+
     // ── TAB NAVIGATION ──
     function showSection(name) {
         if (name === 'manage' && !isAdminUser(currentUser)) return;
@@ -2956,6 +3177,7 @@ loadLeaveEntries();
         if (tabItem) tabItem.classList.add('active');
 
         if (name === 'duty') dutyInit();
+        dailyFit(); requestAnimationFrame(dailyFit);
 
         if (name === 'summary') {
             const now2 = new Date();
