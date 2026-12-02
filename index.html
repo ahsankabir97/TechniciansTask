@@ -1061,15 +1061,27 @@ button {
 #section-duty .duty-subtab { background:#f1f5f9 !important; color:#475569 !important; border:1.5px solid rgba(148,163,184,0.35) !important; cursor:pointer; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.4px; padding:7px 12px !important; font-size:0.66rem !important; }
 #section-duty .duty-subtab.active { background:var(--grad-navtab) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 2px 8px rgba(15,92,82,0.30); }
 #dailySchedTable { table-layout:fixed !important; width:100% !important; min-width:0; margin-top:0; }
-#dailySchedTable th { padding:10px 5px; font-size:0.72rem; }
-#dailySchedTable th .ds-time { display:block; margin-top:3px; font-size:0.68rem; font-weight:700; color:#5eead4; letter-spacing:0.4px; }
+#dailySchedTable th { padding:6px 5px; font-size:0.58rem; }
+#dailySchedTable th .ds-time { display:block; margin-top:3px; font-size:0.54rem; font-weight:700; color:#5eead4; letter-spacing:0.4px; }
 #dailySchedTable th:nth-child(1) { width:17%; }
-#dailySchedTable td { padding:5px 6px; background:#fff !important; border-right:1px solid rgba(148,163,184,0.28); border-bottom:1px solid rgba(71,85,105,0.30); }
+#dailySchedTable td { padding:3px 5px; background:#fff !important; border-right:1px solid rgba(148,163,184,0.28); border-bottom:1px solid rgba(71,85,105,0.30); }
 #dailySchedTable td:last-child, #dailySchedTable th:last-child { border-right:none; }
 #dailySchedTable tr:hover td { background:#fff !important; }
-#dailySchedTable td.ds-day { text-align:left; padding-left:10px; font-weight:800; font-size:0.88rem; color:var(--navy-mid); }
+#dailySchedTable td.ds-day { text-align:left; padding-left:8px; font-weight:700; font-size:0.68rem; line-height:1.2; color:var(--navy-mid); }
 #dailySchedTable td .duty-sel:disabled { opacity:1; cursor:not-allowed; -webkit-text-fill-color:currentColor; }
-#dailySchedTable td .duty-sel { width:100%; min-width:0; max-width:100%; height:38px; font-size:0.86rem; padding:6px 6px; display:block; box-sizing:border-box; }
+#dailySchedTable td .duty-sel { width:100%; min-width:0; max-width:100%; height:28px; font-size:0.68rem; padding:4px 4px; display:block; box-sizing:border-box; }
+#dailySchedTable .ds-short { display:none; }
+@media (max-width: 600px) {
+  #dailySchedTable .ds-full { display:none; }
+  #dailySchedTable .ds-short { display:inline; }
+  #dailySchedTable th:nth-child(1) { width:13%; }
+  #dailySchedTable th { padding:6px 2px; font-size:0.56rem; }
+  #dailySchedTable th .ds-time { font-size:0.52rem; }
+  #dailySchedTable td { padding:3px 2px; }
+  #dailySchedTable td.ds-day { padding-left:4px; font-size:0.64rem; }
+  /* hide the arrow + side padding so the full name fits inside each cell */
+  #dailySchedTable td .duty-sel { -webkit-appearance:none; appearance:none; background-image:none; padding:2px 1px; font-size:0.66rem; text-align:center; text-align-last:center; white-space:nowrap; text-overflow:clip; }
+}
 /* Daily Duty Schedule fits the screen: no page scrolling while it is open */
 html.daily-fit, html.daily-fit body { overflow:hidden !important; height:100%; }
 html.daily-fit .container { padding-bottom:0; }
@@ -1737,10 +1749,10 @@ header,.bottom-tab-bar{background-image:
                 <thead>
                     <tr>
                         <th>Day</th>
-                        <th>Technician-1<span class="ds-time">9:00 AM</span></th>
-                        <th>Technician-2<span class="ds-time">9:00 AM</span></th>
-                        <th>Technician-3<span class="ds-time">10:00 AM</span></th>
-                        <th>Technician-4<span class="ds-time">10:30 AM</span></th>
+                        <th><span class="ds-full">Technician-1</span><span class="ds-short">Tech-1</span><span class="ds-time">9:00 AM</span></th>
+                        <th><span class="ds-full">Technician-2</span><span class="ds-short">Tech-2</span><span class="ds-time">9:00 AM</span></th>
+                        <th><span class="ds-full">Technician-3</span><span class="ds-short">Tech-3</span><span class="ds-time">10:00 AM</span></th>
+                        <th><span class="ds-full">Technician-4</span><span class="ds-short">Tech-4</span><span class="ds-time">10:30 AM</span></th>
                     </tr>
                 </thead>
                 <tbody id="dailySchedBody"></tbody>
@@ -3024,8 +3036,8 @@ loadLeaveEntries();
     // DAILY SCHEDULE  (Sunday–Thursday, 4 technicians/day, saved per month; view/edit: Admin, Sumon & Alamin)
     // ═══════════════════════════════════════════════════════
     const DAILY_DAYS = [
-        { key: 'sun', label: 'Sunday' }, { key: 'mon', label: 'Monday' }, { key: 'tue', label: 'Tuesday' },
-        { key: 'wed', label: 'Wednesday' }, { key: 'thu', label: 'Thursday' }
+        { key: 'sun', label: 'Sunday', short: 'Sun' }, { key: 'mon', label: 'Monday', short: 'Mon' }, { key: 'tue', label: 'Tuesday', short: 'Tue' },
+        { key: 'wed', label: 'Wednesday', short: 'Wed' }, { key: 'thu', label: 'Thursday', short: 'Thu' }
     ];
     const DAILY_COLS = ['c1', 'c2', 'c3', 'c4']; // times: 9:00, 9:00, 10:00, 10:30 (shown in the header)
     let dailyState = {};
@@ -3144,7 +3156,7 @@ loadLeaveEntries();
                 });
                 return `<td><select class="duty-sel ${cur ? 'filled' : ''}" style="${dutySelStyle(cur)}" data-day="${d.key}" data-col="${c}" onchange="dailySetCell(this)" ${canEdit ? '' : 'disabled'}>${opts}</select></td>`;
             }).join('');
-            return `<tr><td class="ds-day">${d.label}</td>${cells}</tr>`;
+            return `<tr><td class="ds-day"><span class="ds-full">${d.label}</span><span class="ds-short">${d.short}</span></td>${cells}</tr>`;
         }).join('');
     }
 
