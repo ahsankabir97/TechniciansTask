@@ -689,6 +689,23 @@ button {
             background: rgba(13,148,136,0.9);
         }
 
+        /* ── MY DEVICE tab ── */
+        .tab-badge.dev-badge { background: rgba(180,83,9,0.95); }
+        .md-pills { display:flex; gap:6px; flex-wrap:wrap; }
+        .md-pill { border:1px solid rgba(100,116,139,.35); background:#fff; color:#334155; font-family:'Outfit',sans-serif; font-weight:700; font-size:0.68rem; padding:6px 12px; border-radius:20px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+        .md-pill.active { background:var(--grad-navtab); color:#fff; border-color:transparent; }
+        .md-pill .md-cnt { background:rgba(15,23,42,.10); border-radius:10px; padding:0 7px; font-size:0.62rem; }
+        .md-pill.active .md-cnt { background:rgba(255,255,255,.22); }
+        .md-chip { display:inline-block; padding:2px 9px; border-radius:12px; font-size:0.62rem; font-weight:700; font-family:'Outfit',sans-serif; white-space:nowrap; }
+        .md-chip.prov { background:#fef3c7; color:#92400e; }
+        .md-chip.done { background:#ccfbf1; color:#0f766e; }
+        .md-chip.ret  { background:#e0e7ff; color:#3730a3; }
+        .md-chip.link { background:#fce7f3; color:#9d174d; }
+        .md-filters { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+        .md-filters select, .md-filters input { padding:8px 10px; border:1px solid rgba(148,163,184,.6); border-radius:8px; font-size:0.78rem; font-family:'Poppins',sans-serif; min-width:150px; flex:1; max-width:260px; }
+        #mdTable td { font-size:0.74rem; vertical-align:middle; }
+        #mdTable .md-sub { color:#64748b; font-size:0.66rem; }
+
         /* ── SECTION VISIBILITY ── */
         .dashboard-section { display: none; }
         .dashboard-section.active { display: block; }
@@ -1185,9 +1202,71 @@ html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 
 header,.bottom-tab-bar{background-image:
  repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px),
  linear-gradient(135deg,#0f172a 0%,#123a52 55%,#0f5c52 100%) !important;}
-</style><script>if(window.parent===window){var st=document.createElement("style");st.textContent=".inv-back-btn,.back-row{display:none !important}";document.head.appendChild(st);}</script>
+</style>
+<style id="perf-table-buttons">
+/* big tables: no blur layer per button (hundreds of backdrop-filter layers = blank/unpainted table) */
+html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+#completedTable tbody tr{content-visibility:auto;contain-intrinsic-size:auto 49px;}
+</style><style id="compact-completed">
+/* Completed card: compact header + filters (Total sits in the header row) */
+#section-completed .card.card-completed{padding:8px 12px 10px !important;}
+#section-completed .section-header-row{margin-bottom:6px !important;gap:6px !important;}
+#section-completed .section-header-row .card-title{font-size:.78rem !important;}
+#section-completed #completedTaskCount{display:inline-flex;align-items:center;gap:5px;font-family:'Outfit',sans-serif;font-size:.66rem;font-weight:700;color:var(--amber);background:rgba(146,64,14,.10);border:1px solid rgba(146,64,14,.25);border-radius:7px;padding:3px 9px;margin:0;}
+#section-completed #completedTaskCountNum{font-size:.8rem;font-weight:900;color:var(--amber);}
+#section-completed .filter-row{gap:6px !important;margin-bottom:6px !important;}
+#section-completed .filter-row .search-box{padding:4px 8px !important;font-size:.68rem !important;min-width:110px !important;height:28px;}
+#section-completed .filter-row span{font-size:.58rem !important;}
+#section-completed .section-header-row .btn-done,#section-completed .section-header-row .btn-delete-mode,#section-completed .section-header-row .btn-confirm-delete{padding:4px 10px !important;font-size:.58rem !important;}
+</style>
 </head>
 <body>
+<script>(function(){
+ if(window.__glassInit)return;window.__glassInit=1;
+ var G='html body .glass-all.glass-all';
+ var css=G+'{background:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.06) 46%,rgba(255,255,255,0) 52%),linear-gradient(180deg,rgb(var(--gc)) 0%,rgb(var(--gd)) 100%) !important;border:1px solid rgba(255,255,255,.38) !important;color:var(--gt,#fff) !important;-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.18),0 3px 8px rgba(var(--gs),var(--ga)) !important;text-shadow:none;}'
+ +G+':hover:not(:disabled){filter:brightness(1.12) saturate(1.1);}'
+ +G+':disabled{opacity:.5;}'
+ +'html body .glass-del.glass-del{background:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,0) 52%),linear-gradient(180deg,rgb(239,68,68) 0%,rgb(220,38,38) 100%) !important;border:1px solid rgba(255,255,255,.4) !important;color:#fff !important;-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.18),0 3px 8px rgba(220,38,38,.35) !important;text-shadow:none;}'
+ +'html body .glass-del.glass-del:hover:not(:disabled){filter:brightness(1.15);}html body .glass-del.glass-del:disabled{opacity:.5;}html body .glass-del.glass-del *{color:inherit;}';
+ var st=document.createElement('style');st.id='glass-css';st.textContent=css;(document.head||document.documentElement).appendChild(st);
+ var RX=/delet|trash|\uD83D\uDDD1|clear all/i, NX=/cancel|close|back|^no$/i;
+ function isDel(el,t){
+  if(NX.test(t))return false;
+  var s=[t,el.title||'',el.getAttribute('aria-label')||'',el.id||'',typeof el.className==='string'?el.className:'',el.getAttribute('onclick')||''].join(' ');
+  if(RX.test(s))return true;
+  var h=el.innerHTML||'';return h.indexOf('fa-trash')>-1||h.indexOf('M10 11v6')>-1||h.indexOf('M19 6l-1 14')>-1;
+ }
+ function rgb(str){var m=/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s\/]+([\d.]+))?/.exec(str||'');return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null;}
+ var SEL='button,.ab,[role="button"],a[class*="btn"],input[type="button"],input[type="submit"],.badge,.nav-count-badge,.tbl-badge,.dash-chart-badge,.tab-rt-count';
+ function run(){
+  try{document.querySelectorAll(SEL).forEach(function(el){
+   var t=(el.textContent||'').trim();
+   if(t.length>40||el.children.length>4){if(el.classList.contains('glass-all')||el.classList.contains('glass-del'))el.classList.remove('glass-all','glass-del');return;}
+   if((el.classList.contains('glass-all')&&el.style.getPropertyValue('--gc'))||el.classList.contains('glass-del'))return;
+   if(el.classList.contains('glass-all'))el.classList.remove('glass-all');
+   if(isDel(el,t)){el.classList.add('glass-del');return;}
+   if(el.classList.contains('glass-del'))el.classList.remove('glass-del');
+   var cs=getComputedStyle(el),c=null;
+   if(cs.backgroundImage&&cs.backgroundImage!=='none')c=rgb(cs.backgroundImage);
+   if(!c||c[3]<.5){var b=rgb(cs.backgroundColor);c=(b&&b[3]>=.5)?b:null;}
+   if(!c)return;
+   var lum=(0.299*c[0]+0.587*c[1]+0.114*c[2])/255,light=lum>0.72;
+   var k1=1,k2=light?1:0.95;
+   el.style.setProperty('--gc',Math.round(c[0]*k1)+','+Math.round(c[1]*k1)+','+Math.round(c[2]*k1));
+   el.style.setProperty('--gd',Math.round(c[0]*k2)+','+Math.round(c[1]*k2)+','+Math.round(c[2]*k2));
+   el.style.setProperty('--gt',light?'#0f2a5c':'#fff');
+   el.style.setProperty('--gts','none');
+   el.style.setProperty('--gs',light?'15,42,92':c[0]+','+c[1]+','+c[2]);
+   el.style.setProperty('--ga',light?'.22':'.4');
+   el.classList.add('glass-all');
+  });}catch(e){}
+ }
+ var t=0;function soon(){if(t)return;t=1;Promise.resolve().then(function(){t=0;run();});}
+ try{new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+ setInterval(soon,2000);document.addEventListener('DOMContentLoaded',soon);soon();
+})();</script>
+
 
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
@@ -1621,6 +1700,7 @@ header,.bottom-tab-bar{background-image:
                 <div class="section-header-row">
                     <div class="card-title" style="color:var(--teal);"><i class="fas fa-check-circle"></i> COMPLETED</div>
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <div id="completedTaskCount"><i class="fas fa-list-check"></i> Total: <span id="completedTaskCountNum">0</span></div>
     <button class="btn-done" id="downloadPdfBtn" onclick="downloadCompletedPDF()" style="display:none;padding:6px 12px;font-size:0.60rem;">
         <i class="fas fa-file-pdf"></i> PDF
     </button>
@@ -1650,10 +1730,6 @@ header,.bottom-tab-bar{background-image:
                     </select>
                 </div>
 
-                <div id="completedTaskCount" style="margin-bottom:10px;font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:700;color:var(--amber);background:rgba(146,64,14,0.10);border:1px solid rgba(146,64,14,0.25);border-radius:8px;padding:7px 14px;display:inline-flex;align-items:center;gap:7px;">
-                    <i class="fas fa-list-check"></i> Total: <span id="completedTaskCountNum" style="font-size:1rem;font-weight:900;color:var(--amber);">0</span>
-                </div>
-
                 <div class="table-scroll-wrap">
                     <table id="completedTable" style="min-width:600px;">
                         <thead>
@@ -1665,6 +1741,30 @@ header,.bottom-tab-bar{background-image:
             </div>
         </div>
 <!-- SECTION: ATM Contact -->
+<!-- SECTION: My Device (read-only; fed live from Inventory Report) -->
+<div class="dashboard-section" id="section-mydevice">
+    <div class="card">
+        <div class="section-header-row">
+            <div class="card-title" style="color:var(--amber-light);"><i class="fas fa-microchip"></i> MY DEVICE</div>
+            <div class="md-pills">
+                <button type="button" class="md-pill active" id="mdPillCur" onclick="mdSetView('current')"><i class="fas fa-box-open"></i> In My Hand <span class="md-cnt" id="mdCurCount">0</span></button>
+                <button type="button" class="md-pill" id="mdPillHist" onclick="mdSetView('history')"><i class="fas fa-clock-rotate-left"></i> History Log</button>
+            </div>
+        </div>
+        <div class="tech-view-info" id="mdInfo" style="display:flex;"><i class="fas fa-lock"></i> <span id="mdInfoText">Read-only. Devices are assigned by engineers from Inventory Report. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.</span></div>
+        <div class="md-filters">
+            <select id="mdTechFilter" onchange="mdRender()" style="display:none;"><option value="">All Technicians</option></select>
+            <input type="text" id="mdSearch" placeholder="Search serial / device / ticket / client" oninput="mdRender()">
+        </div>
+        <div class="table-scroll-wrap">
+            <table id="mdTable" style="min-width:620px;">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <div class="dashboard-section" id="section-atm">
     <div class="card" style="border-top:3px solid #b45309;">
         <div class="card-title" style="color:#b45309;"><i class="fas fa-credit-card"></i> ATM CONTACT</div>
@@ -1972,6 +2072,12 @@ header,.bottom-tab-bar{background-image:
         <span class="tab-badge done-badge" id="completedNavBadge" style="display:none;">0</span>
         <div class="tab-icon tab-icon-done"><i class="fas fa-check-circle"></i></div>
         <span class="tab-label">Done</span>
+    </button>
+
+<button class="tab-item" id="tab-mydevice" onclick="showSection('mydevice')" style="position:relative;">
+        <span class="tab-badge dev-badge" id="myDeviceNavBadge" style="display:none;">0</span>
+        <div class="tab-icon" style="color:#fcd34d;"><i class="fas fa-microchip"></i></div>
+        <span class="tab-label">My Device</span>
     </button>
 
 <button class="tab-item" id="tab-atm" onclick="showSection('atm')">
@@ -2307,7 +2413,7 @@ header,.bottom-tab-bar{background-image:
         }
 
         const isAdmin = isAdminUser(currentUser);
-const canDelOngoing = ['admin','rupchan','amit','tamim'].includes(currentUser.username);
+const canDelOngoing = (['admin','rupchan','amit','tamim'].includes(currentUser.username)||((JSON.parse(localStorage.getItem('l3_users')||'{}')[currentUser.username]||{}).accessLike==='amit-tamim'));
 const isEngineerOrAdmin = isAdmin || currentUser.role === 'engineer';
 document.getElementById('toggleDeleteBtn').style.display = canDelOngoing ? 'inline-flex' : 'none';
         document.getElementById('confirmDeleteBtn').style.display = 'none';
@@ -2315,10 +2421,10 @@ document.getElementById('toggleDeleteBtn').style.display = canDelOngoing ? 'inli
         document.getElementById('confirmDeleteCompletedBtn').style.display = 'none';
         document.getElementById('downloadPdfBtn').style.display = isEngineerOrAdmin ? 'inline-flex' : 'none';
 document.getElementById('downloadExcelBtn').style.display = isAdmin ? 'inline-flex' : 'none';
-const canDelAtm = ['admin','tamim','rupchan','amit'].includes(currentUser.username);
+const canDelAtm = (['admin','tamim','rupchan','amit'].includes(currentUser.username)||((JSON.parse(localStorage.getItem('l3_users')||'{}')[currentUser.username]||{}).accessLike==='amit-tamim'));
 const atmDelBtn = document.getElementById('toggleDeleteAtmBtn');
 if (atmDelBtn) atmDelBtn.style.display = canDelAtm ? 'inline-flex' : 'none';
-const canDelLeave = ['admin','tamim','rupchan','amit'].includes(currentUser.username);
+const canDelLeave = (['admin','tamim','rupchan','amit'].includes(currentUser.username)||((JSON.parse(localStorage.getItem('l3_users')||'{}')[currentUser.username]||{}).accessLike==='amit-tamim'));
 const leaveDelBtn = document.getElementById('toggleDeleteLeaveBtn');
 if (leaveDelBtn) leaveDelBtn.style.display = canDelLeave ? 'inline-flex' : 'none';
 const isLeaveAdmin = isAdminUser(currentUser);
@@ -2334,9 +2440,182 @@ if (leaveNoticeEl) leaveNoticeEl.style.display = isLeaveAdmin ? 'none' : 'flex';
         requestNotificationPermission();
 loadAtmEntries();
 loadLeaveEntries();
+        try { mdStart(); } catch(e) { console.error(e); }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // MY DEVICE — read-only view of the devices an engineer "Provided" to a technician in Inventory Report.
+    //  • Current list = live from Inventory (status "Provided" + technician name). Technicians have NO delete / edit control.
+    //  • When Inventory marks the device Done or Returned it disappears from the current list automatically,
+    //    but every step stays in Inventory's serialLog, so it remains visible in the History Log below.
+    // ═══════════════════════════════════════════════════════════════════
+    const MD_SKIP = ['unassigned','deleted','done','serialLog','lan_data','_version'];
+    let _mdUnsub = null, _mdData = null, _mdErr = false, _mdView = 'current', _mdRetry = null;
+
+    function mdEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function mdCap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function mdNorm(s) { return String(s || '').trim().toLowerCase(); }
+    function mdIsTech() { return !!currentUser && currentUser.role === 'technician'; }
+    function mdFmt(iso) {
+        const d = new Date(iso);
+        if (!iso || isNaN(d)) return { date: '—', time: '—' };
+        const z = { timeZone: 'Asia/Dhaka' };
+        return {
+            date: d.toLocaleDateString('en-GB', Object.assign({ day: '2-digit', month: 'short', year: 'numeric' }, z)),
+            time: d.toLocaleTimeString('en-US', Object.assign({ hour: '2-digit', minute: '2-digit', hour12: true }, z))
+        };
+    }
+    function mdArr(v) { return Array.isArray(v) ? v : Object.values(v || {}); }
+
+    // Which technician does this serialLog entry talk about?
+    function mdEntryTech(e) {
+        if (!e || typeof e !== 'object') return '';
+        const d = String(e.detail || ''); let m;
+        if (e.action === 'Provided')      { m = /^Provided to (.+?) by /i.exec(d); return m ? m[1].trim() : ''; }
+        if (e.action === 'Ticket Linked') { m = /^Provided to (.+?) from /i.exec(d) || /^Moved from .+? to (.+?) and /i.exec(d); return m ? m[1].trim() : ''; }
+        if (e.action === 'Returned')      { m = /^(?:Auto-returned|Returned) from (.+?) to /i.exec(d); return m ? m[1].trim() : ''; }
+        if (e.action === 'Done')          { m = /Tech: (.+?)(?:, Client:|$)/i.exec(d); return (m && m[1].trim() !== '—') ? m[1].trim() : ''; }
+        return '';
+    }
+    function mdMyNames() { return mdIsTech() ? [mdNorm(currentUser.name), mdNorm(currentUser.username)] : null; }
+
+    function mdCollectCurrent() {
+        const data = _mdData || {}, logs = data.serialLog || {}, me = mdMyNames(), out = [];
+        Object.keys(data).forEach(k => {
+            if (MD_SKIP.indexOf(k) !== -1) return;
+            const list = data[k]; if (!list || typeof list !== 'object') return;
+            Object.keys(list).forEach(i => {
+                const it = list[i];
+                if (!it || typeof it !== 'object' || !it.serial || it.status !== 'Provided' || !it.tech) return;
+                const t = mdNorm(it.tech);
+                if (me && me.indexOf(t) === -1) return;
+                // exact moment this technician received it = latest Provided / Ticket-Linked log naming him
+                let at = it.date || '';
+                const arr = mdArr(logs[it.serial]);
+                for (let x = arr.length - 1; x >= 0; x--) {
+                    const e = arr[x];
+                    if (e && (e.action === 'Provided' || e.action === 'Ticket Linked') && mdNorm(mdEntryTech(e)) === t) { at = e.date || at; break; }
+                }
+                out.push({ name: it.name || '', brand: it.brand || '', serial: String(it.serial), tech: String(it.tech).trim(),
+                           eng: mdCap(k), at: at, ticket: it.ticket || '', client: it.client || '', remarks: it.remarks || '' });
+            });
+        });
+        out.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
+        return out;
+    }
+
+    function mdCollectHistory() {
+        const data = _mdData || {}, logs = data.serialLog || {}, me = mdMyNames(), names = {}, out = [];
+        Object.keys(data).forEach(k => {
+            if (MD_SKIP.indexOf(k) !== -1) return;
+            const list = data[k]; if (!list || typeof list !== 'object') return;
+            Object.keys(list).forEach(i => { const it = list[i]; if (it && it.serial) names[it.serial] = it.name || ''; });
+        });
+        mdArr(data.done).forEach(it => { if (it && it.serial && !names[it.serial]) names[it.serial] = it.name || ''; });
+        Object.keys(logs).forEach(serial => {
+            mdArr(logs[serial]).forEach(e => {
+                const t = mdEntryTech(e); if (!t) return;
+                if (me && me.indexOf(mdNorm(t)) === -1) return;
+                out.push({ serial: serial, name: names[serial] || '', action: e.action, tech: t, detail: e.detail || '', by: e.by || '', date: e.date || '' });
+            });
+        });
+        out.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+        return out.slice(0, 600);
+    }
+
+    function mdStart() {
+        mdStop();
+        const go = () => {
+            try {
+                if (!parent || typeof parent._invWatch !== 'function') { _mdRetry = setTimeout(go, 1500); return; }
+                _mdUnsub = parent._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
+                                            () => { _mdErr = true; mdRefresh(); });
+            } catch (e) { _mdRetry = setTimeout(go, 3000); }
+        };
+        go();
+    }
+    function mdStop() {
+        if (_mdRetry) { clearTimeout(_mdRetry); _mdRetry = null; }
+        if (_mdUnsub) { try { _mdUnsub(); } catch (e) {} _mdUnsub = null; }
+        _mdData = null; _mdErr = false;
+        const b = document.getElementById('myDeviceNavBadge'); if (b) b.style.display = 'none';
+    }
+    function mdRefresh() {
+        if (!currentUser) return;
+        const n = mdCollectCurrent().length;
+        const b = document.getElementById('myDeviceNavBadge');
+        if (b) { b.textContent = n; b.style.display = n > 0 ? 'block' : 'none'; }
+        const c = document.getElementById('mdCurCount'); if (c) c.textContent = n;
+        const sec = document.getElementById('section-mydevice');
+        if (sec && sec.classList.contains('active')) mdRender();
+    }
+    function mdSetView(v) {
+        _mdView = v;
+        document.getElementById('mdPillCur').classList.toggle('active', v === 'current');
+        document.getElementById('mdPillHist').classList.toggle('active', v === 'history');
+        mdRender();
+    }
+
+    function mdRender() {
+        const table = document.getElementById('mdTable'); if (!table || !currentUser) return;
+        const thead = table.querySelector('thead'), tbody = table.querySelector('tbody');
+        const isTech = mdIsTech();
+        const sel = document.getElementById('mdTechFilter');
+        const q = mdNorm((document.getElementById('mdSearch') || {}).value);
+        if (sel) sel.style.display = isTech ? 'none' : '';
+        const info = document.getElementById('mdInfoText');
+        if (info) info.textContent = isTech
+            ? 'Read-only. Devices are assigned to you by engineers from Inventory Report. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.'
+            : 'Read-only view of every device currently Provided to technicians. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.';
+
+        if (_mdErr && !_mdData) { thead.innerHTML = ''; tbody.innerHTML = '<tr><td align="center" style="padding:20px;color:#be123c;font-size:0.8rem;"><i class="fas fa-triangle-exclamation"></i> Inventory data load kora jachhe na — internet check kore abar try korun.</td></tr>'; return; }
+        if (!_mdData) { thead.innerHTML = ''; tbody.innerHTML = '<tr><td align="center" style="padding:20px;color:#64748b;font-size:0.8rem;"><i class="fas fa-spinner fa-pulse"></i> Loading devices...</td></tr>'; return; }
+
+        const cur = mdCollectCurrent(), hist = mdCollectHistory();
+        // technician filter (engineer / admin view only)
+        if (sel && !isTech) {
+            const keep = sel.value, names = {};
+            cur.concat(hist).forEach(r => { names[mdNorm(r.tech)] = r.tech; });
+            sel.innerHTML = '<option value="">All Technicians</option>' + Object.keys(names).sort().map(n => '<option value="' + mdEsc(n) + '">' + mdEsc(names[n]) + '</option>').join('');
+            sel.value = names[keep] !== undefined ? keep : '';
+        }
+        const tf = (!isTech && sel) ? sel.value : '';
+        const match = r => (!tf || mdNorm(r.tech) === tf) &&
+            (!q || [r.serial, r.name, r.brand, r.ticket, r.client, r.tech, r.eng, r.detail].some(x => mdNorm(x).indexOf(q) !== -1));
+
+        if (_mdView === 'current') {
+            const rows = cur.filter(match);
+            thead.innerHTML = '<tr><th>#</th><th>Device</th><th>Serial</th>' + (isTech ? '' : '<th>Technician</th>') + '<th>Assigned By (Engineer)</th><th>Date</th><th>Time</th><th>Ticket / Client</th></tr>';
+            tbody.innerHTML = rows.length === 0
+                ? '<tr><td colspan="' + (isTech ? 7 : 8) + '" align="center" style="padding:20px;color:#64748b;font-size:0.8rem;"><i class="fas fa-inbox"></i> No device in hand</td></tr>'
+                : rows.map((r, n) => {
+                    const f = mdFmt(r.at);
+                    return '<tr><td>' + (n + 1) + '</td>' +
+                        '<td><b>' + mdEsc(r.name || '—') + '</b>' + (r.brand ? '<br><span class="md-sub">' + mdEsc(r.brand) + '</span>' : '') + '</td>' +
+                        '<td style="font-family:Outfit;font-weight:600;">' + mdEsc(r.serial) + '</td>' +
+                        (isTech ? '' : '<td><span class="badge">' + mdEsc(r.tech) + '</span></td>') +
+                        '<td><span class="badge" style="--chip-color:#4338ca;">' + mdEsc(r.eng) + '</span></td>' +
+                        '<td><b>' + f.date + '</b></td><td style="color:var(--navy-light);font-weight:600;">' + f.time + '</td>' +
+                        '<td>' + (r.ticket ? '<b>' + mdEsc(r.ticket) + '</b>' : '<span class="md-sub">—</span>') + (r.client ? '<br><span class="md-sub">' + mdEsc(r.client) + '</span>' : '') + '</td></tr>';
+                }).join('');
+        } else {
+            const rows = hist.filter(match);
+            const chip = a => a === 'Provided' ? '<span class="md-chip prov">Provided</span>' : a === 'Done' ? '<span class="md-chip done">Done</span>' : a === 'Returned' ? '<span class="md-chip ret">Returned</span>' : '<span class="md-chip link">' + mdEsc(a) + '</span>';
+            thead.innerHTML = '<tr><th>Date</th><th>Time</th><th>Serial</th><th>Device</th>' + (isTech ? '' : '<th>Technician</th>') + '<th>Action</th><th>Details</th></tr>';
+            tbody.innerHTML = rows.length === 0
+                ? '<tr><td colspan="' + (isTech ? 6 : 7) + '" align="center" style="padding:20px;color:#64748b;font-size:0.8rem;"><i class="fas fa-inbox"></i> No history yet</td></tr>'
+                : rows.map(r => {
+                    const f = mdFmt(r.date);
+                    return '<tr><td><b>' + f.date + '</b></td><td>' + f.time + '</td>' +
+                        '<td style="font-family:Outfit;font-weight:600;">' + mdEsc(r.serial) + '</td><td>' + mdEsc(r.name || '—') + '</td>' +
+                        (isTech ? '' : '<td><span class="badge">' + mdEsc(r.tech) + '</span></td>') +
+                        '<td>' + chip(r.action) + '</td><td style="text-align:left;">' + mdEsc(r.detail) + (r.by ? '<br><span class="md-sub">by ' + mdEsc(r.by) + '</span>' : '') + '</td></tr>';
+                }).join('');
+        }
     }
 
     function logout() {
+        try { mdStop(); } catch(e) {}
         currentUser = null;
         document.documentElement.classList.remove('daily-fit');
         clearSession();
@@ -2536,7 +2815,7 @@ loadLeaveEntries();
                 <td><span class="badge bg-${t.person.toLowerCase()}">${t.person}</span></td>
                 <td><span class="badge" style="--chip-color:#4338ca;">${assignedBy}</span></td>
                 <td class="status-working-cell"><span class="status-working"><i class="fas fa-spinner fa-pulse"></i> Working</span></td>
-<td>${['admin','amit','rupchan','tamim'].includes(currentUser.username) ? `<button class="btn-edit" onclick="openEditModal(${t.id})" title="Edit"><i class="fas fa-pen"></i></button>` : '—'}</td></tr>`;
+<td>${(['admin','amit','rupchan','tamim'].includes(currentUser.username)||((JSON.parse(localStorage.getItem('l3_users')||'{}')[currentUser.username]||{}).accessLike==='amit-tamim')) ? `<button class="btn-edit" onclick="openEditModal(${t.id})" title="Edit"><i class="fas fa-pen"></i></button>` : '—'}</td></tr>`;
             }).join('');
 
         const st = document.getElementById('filterTech').value;
@@ -2549,12 +2828,17 @@ loadLeaveEntries();
         if (countEl) countEl.textContent = filtered.length;
 
         const cb = document.querySelector('#completedTable tbody');
+        // PERFORMANCE: show 100 rows at a time (1600+ rows with glass buttons made the browser stop painting the table)
+        const _sig = [sv, svTo, st].join('|');
+        if (window._cmpSig !== _sig) { window._cmpSig = _sig; window._cmpLimit = 100; }
+        const shown = filtered.slice(0, window._cmpLimit || 100);
+        window.showMoreCompleted = function(){ window._cmpLimit = (window._cmpLimit || 100) + 200; renderAll(); };
         const inDeleteModeCompleted = window._deleteModeCompleted || false;
 
         // ── CHANGED: Area column now shows clickable badge with address popup ──
         cb.innerHTML = filtered.length === 0
     ? '<tr><td colspan="9" align="center" style="padding:20px;color:#64748b;font-size:0.8rem;"><i class="fas fa-inbox"></i> No Completed Tasks</td></tr>'
-    : filtered.map(t => {
+    : shown.map(t => {
         const inDC = inDeleteModeCompleted ? `<td><input type="checkbox" class="delete-checkbox completed-del-cb" value="${t.id}" onchange="toggleSelectId(window._selCompleted,this)" ${window._selCompleted.has(String(t.id))?'checked':''}></td>` : '';
         const safeAddr = escJsStr(t.address);
         const safeCcn  = escJsStr(t.clientCodeName);
@@ -2569,7 +2853,7 @@ loadLeaveEntries();
         <td data-label="By">${t.assignedBy||'—'}</td>
         <td data-label="Status">Done</td>
         <td data-label="Edit">${currentUser.username === 'admin' ? `<button class="btn-edit" onclick="openEditModalCompleted(${t.id})" title="Edit"><i class="fas fa-pen"></i></button>` : '—'}</td></tr>`;
-    }).join('');
+    }).join('') + (filtered.length > shown.length ? '<tr><td colspan="10" style="text-align:center;padding:12px;"><button class="btn-done" onclick="showMoreCompleted()"><i class="fas fa-angles-down"></i> Show more (' + (filtered.length - shown.length) + ' remaining)</button></td></tr>' : '');
 
         renderSummary();
     }
@@ -2691,7 +2975,7 @@ loadLeaveEntries();
     const DUTY_VIEW_ACCESS = ['amit', 'tamim', 'bashudeb', 'test', 'testing'];
     function canViewDuty(user) {
         if (!user) return false;
-        return canManageDuty(user) || DUTY_VIEW_ACCESS.includes(String(user.username || '').trim().toLowerCase());
+        return canManageDuty(user) || (DUTY_VIEW_ACCESS.includes(String(user.username || '').trim().toLowerCase()) || ((JSON.parse(localStorage.getItem('l3_users')||'{}')[String(user.username||'').trim().toLowerCase()]||{}).accessLike==='amit-tamim'));
     }
     // 4 distinct colours, one per technician (fallback palette for any technician added later)
     const DUTY_COLORS = { sumon: '#0f766e', alamin: '#1d4ed8', nahid: '#7e22ce', fahim: '#c2410c' };
@@ -3337,6 +3621,7 @@ loadLeaveEntries();
         if (tabItem) tabItem.classList.add('active');
 
         if (name === 'duty') dutyInit();
+        if (name === 'mydevice') { try { mdRender(); } catch(e) {} }
         dailyFit(); requestAnimationFrame(dailyFit);
 
         if (name === 'summary') {
@@ -3485,7 +3770,7 @@ function openEditModal(id) {
     if (!task) return;
     // Kept in sync with the button-visibility list in renderAll() -- only these
     // accounts may edit ongoing tickets, regardless of who it's assigned to.
-    const canEdit = ['admin','amit','rupchan','tamim'].includes(currentUser.username);
+    const canEdit = (['admin','amit','rupchan','tamim'].includes(currentUser.username)||((JSON.parse(localStorage.getItem('l3_users')||'{}')[currentUser.username]||{}).accessLike==='amit-tamim'));
     if (!canEdit) { showPopup('warning','Access Denied','Only Admin, Amit, Rupchan or Tamim can edit ongoing tasks.'); return; }
 
     _editingTaskId = id;
