@@ -1219,6 +1219,30 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 #section-completed .filter-row span{font-size:.58rem !important;}
 #section-completed .section-header-row .btn-done,#section-completed .section-header-row .btn-delete-mode,#section-completed .section-header-row .btn-confirm-delete{padding:4px 10px !important;font-size:.58rem !important;}
 </style>
+<script type="module">
+  // Standalone mode: this page has no parent dashboard, so it connects to the Inventory Report database itself (READ-ONLY).
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  const _invApp = initializeApp({
+    apiKey: "AIzaSyDemX_T3bzB4-ONiCMTEoJOMP-JphJR_H0",
+    authDomain: "link3-motijheel-inventory.firebaseapp.com",
+    databaseURL: "https://link3-motijheel-inventory-default-rtdb.firebaseio.com",
+    projectId: "link3-motijheel-inventory",
+    storageBucket: "link3-motijheel-inventory.firebasestorage.app",
+    messagingSenderId: "9224551617",
+    appId: "1:9224551617:web:a19f5abeb41f6f532f6840"
+  }, 'inventory-link');
+  const _invDb = getDatabase(_invApp);
+  window._invWatch = function(onData, onErr) {
+    return onValue(ref(_invDb, 'inventory'), snap => {
+      try { onData(snap.val() || {}); } catch(e) { console.error(e); }
+    }, err => {
+      console.error('[my device] inventory watch failed -', err && (err.code || err.message) || err);
+      try { onErr && onErr(err); } catch(e) {}
+    });
+  };
+</script>
+<style>.inv-back-btn,.back-row{display:none !important}</style>
 </head>
 <body>
 <script>(function(){
@@ -2450,7 +2474,7 @@ loadLeaveEntries();
     //    but every step stays in Inventory's serialLog, so it remains visible in the History Log below.
     // ═══════════════════════════════════════════════════════════════════
     const MD_SKIP = ['unassigned','deleted','done','serialLog','lan_data','_version'];
-    let _mdUnsub = null, _mdData = null, _mdErr = false, _mdView = 'current', _mdRetry = null;
+    let _mdUnsub = null, _mdData = null, _mdErr = false, _mdView = 'current', _mdRetry = null, _mdTries = 0;
 
     function mdEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function mdCap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -2477,7 +2501,19 @@ loadLeaveEntries();
         if (e.action === 'Done')          { m = /Tech: (.+?)(?:, Client:|$)/i.exec(d); return (m && m[1].trim() !== '—') ? m[1].trim() : ''; }
         return '';
     }
-    function mdMyNames() { return mdIsTech() ? [mdNorm(currentUser.name), mdNorm(currentUser.username)] : null; }
+    function mdKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ''); }
+    function mdMyNames() {
+        if (!mdIsTech()) return null;
+        const a = [];
+        [currentUser.name, currentUser.username].forEach(x => { const k = mdKey(x); if (k && a.indexOf(k) === -1) a.push(k); });
+        return a;
+    }
+    // A device belongs to me if the technician name written in Inventory matches my name OR username.
+    // Ignores case / spaces / dots, and tolerates "Sumon" vs "Sumon Ahmed" (one starts with the other).
+    function mdIsMine(techName, me) {
+        const t = mdKey(techName); if (!t) return false;
+        return me.some(k => k === t || (k.length >= 3 && t.length >= 3 && (t.indexOf(k) === 0 || k.indexOf(t) === 0)));
+    }
 
     function mdCollectCurrent() {
         const data = _mdData || {}, logs = data.serialLog || {}, me = mdMyNames(), out = [];
@@ -2488,7 +2524,7 @@ loadLeaveEntries();
                 const it = list[i];
                 if (!it || typeof it !== 'object' || !it.serial || it.status !== 'Provided' || !it.tech) return;
                 const t = mdNorm(it.tech);
-                if (me && me.indexOf(t) === -1) return;
+                if (me && !mdIsMine(it.tech, me)) return;
                 // exact moment this technician received it = latest Provided / Ticket-Linked log naming him
                 let at = it.date || '';
                 const arr = mdArr(logs[it.serial]);
@@ -2515,7 +2551,7 @@ loadLeaveEntries();
         Object.keys(logs).forEach(serial => {
             mdArr(logs[serial]).forEach(e => {
                 const t = mdEntryTech(e); if (!t) return;
-                if (me && me.indexOf(mdNorm(t)) === -1) return;
+                if (me && !mdIsMine(t, me)) return;
                 out.push({ serial: serial, name: names[serial] || '', action: e.action, tech: t, detail: e.detail || '', by: e.by || '', date: e.date || '' });
             });
         });
@@ -2527,8 +2563,9 @@ loadLeaveEntries();
         mdStop();
         const go = () => {
             try {
-                if (!parent || typeof parent._invWatch !== 'function') { _mdRetry = setTimeout(go, 1500); return; }
-                _mdUnsub = parent._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
+                const host = (parent && parent !== window && typeof parent._invWatch === 'function') ? parent : (typeof window._invWatch === 'function' ? window : null);
+                if (!host) { if (++_mdTries > 6) { _mdErr = true; mdRefresh(); } _mdRetry = setTimeout(go, 1500); return; }
+                _mdUnsub = host._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
                                             () => { _mdErr = true; mdRefresh(); });
             } catch (e) { _mdRetry = setTimeout(go, 3000); }
         };
@@ -2537,7 +2574,7 @@ loadLeaveEntries();
     function mdStop() {
         if (_mdRetry) { clearTimeout(_mdRetry); _mdRetry = null; }
         if (_mdUnsub) { try { _mdUnsub(); } catch (e) {} _mdUnsub = null; }
-        _mdData = null; _mdErr = false;
+        _mdData = null; _mdErr = false; _mdTries = 0;
         const b = document.getElementById('myDeviceNavBadge'); if (b) b.style.display = 'none';
     }
     function mdRefresh() {
@@ -2565,7 +2602,7 @@ loadLeaveEntries();
         if (sel) sel.style.display = isTech ? 'none' : '';
         const info = document.getElementById('mdInfoText');
         if (info) info.textContent = isTech
-            ? 'Read-only. Devices are assigned to you by engineers from Inventory Report. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.'
+            ? 'Read-only. Devices are assigned to you (' + currentUser.name + ') by engineers from Inventory Report. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.'
             : 'Read-only view of every device currently Provided to technicians. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.';
 
         if (_mdErr && !_mdData) { thead.innerHTML = ''; tbody.innerHTML = '<tr><td align="center" style="padding:20px;color:#be123c;font-size:0.8rem;"><i class="fas fa-triangle-exclamation"></i> Inventory data load kora jachhe na — internet check kore abar try korun.</td></tr>'; return; }
@@ -4466,6 +4503,7 @@ function toggleDeleteModeAtm() {
                 <td data-label="Done Access">${u.role==='technician' ? accessToggleHtml(u, 'canDone', 'Done') : '<span style="color:#94a3b8;font-size:0.68rem;">—</span>'}</td>
                 <td data-label="New Task Access">${u.role==='technician' ? accessToggleHtml(u, 'canNewTask', 'New Task') : '<span style="color:#94a3b8;font-size:0.68rem;">—</span>'}</td>
                 <td data-label="Action">
+                    <button class="btn-edit" style="width:auto;padding:5px 10px;margin-right:6px;font-size:0.68rem;" onclick="openResetLogin('${escapeHtml(u.username)}')" title="Reset username / password"><i class="fas fa-key"></i> Reset</button>
                     ${isAdminUser(u) ? '<span style="color:#94a3b8;font-size:0.68rem;">Protected</span>' : `<button class="btn-delete-mode" onclick="deleteUser('${escapeHtml(u.username)}')"><i class="fas fa-user-slash"></i> Remove</button>`}
                 </td>
             </tr>`).join('') : '<tr><td colspan="6" align="center" style="padding:14px;color:#94a3b8;">No active users.</td></tr>';
@@ -4478,6 +4516,79 @@ function toggleDeleteModeAtm() {
                 <td data-label="Role">${escapeHtml(u.role)}</td>
                 <td data-label="Action"><button class="btn-confirm-delete" style="display:inline-flex;" onclick="restoreUser('${escapeHtml(u.username)}')"><i class="fas fa-undo"></i> Restore</button></td>
             </tr>`).join('') : '<tr><td colspan="4" align="center" style="padding:14px;color:#94a3b8;">No removed users.</td></tr>';
+    }
+
+    // ── RESET LOGIN (admin only): change a user's username and/or password ──
+    // Usernames that permission checks hard-code in this page (so renaming them would silently remove access).
+    const RL_LOCKED_USERNAMES = ['admin','amit','tamim','rupchan','bashudeb','sumon','alamin','test','testing'];
+    let _rlTarget = null;
+
+    function closeResetLogin() {
+        const m = document.getElementById('rlOverlay'); if (m) m.remove();
+        _rlTarget = null;
+    }
+    function openResetLogin(username) {
+        if (!isAdminUser(currentUser)) return; // admin only, also blocks console calls from others
+        const user = USER_ACCOUNTS.find(u => u.username === username);
+        if (!user) return;
+        closeResetLogin();
+        _rlTarget = user.username;
+        const locked = RL_LOCKED_USERNAMES.indexOf(user.username) !== -1;
+        const ov = document.createElement('div');
+        ov.id = 'rlOverlay';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+        ov.innerHTML = `
+          <div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-family:'Poppins',sans-serif;">
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:0.95rem;color:#4f46e5;margin-bottom:4px;"><i class="fas fa-key"></i> RESET LOGIN</div>
+            <div style="font-size:0.74rem;color:#64748b;margin-bottom:14px;">${escapeHtml(user.name)} <span style="opacity:.7">(${escapeHtml(user.role)})</span></div>
+            <div class="input-group" style="margin-bottom:10px;">
+              <label><i class="fas fa-at"></i> Username</label>
+              <input type="text" id="rlUsername" autocomplete="off" value="${escapeHtml(user.username)}" ${locked ? 'disabled' : ''}>
+              ${locked ? '<div style="font-size:0.64rem;color:#92400e;margin-top:4px;">Ei username lock kora — kichu permission code-e ei username diye deya ache, tai rename kora jabe na. Password reset kora jabe.</div>' : ''}
+            </div>
+            <div class="input-group" style="margin-bottom:10px;">
+              <label><i class="fas fa-key"></i> New Password <span style="font-weight:400;opacity:.7">(khali rakhle password change hobe na)</span></label>
+              <input type="text" id="rlPassword" autocomplete="off" placeholder="Min 4 characters">
+            </div>
+            <div id="rlError" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:8px 10px;font-size:0.72rem;margin-bottom:10px;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn-delete-mode" onclick="closeResetLogin()">Cancel</button>
+              <button type="button" class="btn-assign" style="width:auto;padding:8px 18px;" onclick="saveResetLogin()"><i class="fas fa-check"></i> Save</button>
+            </div>
+          </div>`;
+        ov.addEventListener('click', e => { if (e.target === ov) closeResetLogin(); });
+        document.body.appendChild(ov);
+        const f = document.getElementById(locked ? 'rlPassword' : 'rlUsername'); if (f) f.focus();
+    }
+    async function saveResetLogin() {
+        if (!isAdminUser(currentUser)) return;
+        const user = USER_ACCOUNTS.find(u => u.username === _rlTarget);
+        if (!user) { closeResetLogin(); return; }
+        const err = msg => { const b = document.getElementById('rlError'); b.textContent = msg; b.style.display = 'block'; };
+        const locked = RL_LOCKED_USERNAMES.indexOf(user.username) !== -1;
+        const oldU = user.username;
+        const newU = locked ? oldU : String(document.getElementById('rlUsername').value || '').trim().toLowerCase();
+        const newPw = document.getElementById('rlPassword').value;
+
+        if (!newU) return err('Username khali rakha jabe na.');
+        if (!/^[a-z0-9_.]+$/.test(newU)) return err('Username e shudhu lowercase letter, number, dot ba underscore dewa jabe.');
+        if (newU !== oldU && USER_ACCOUNTS.some(u => u.username === newU)) return err('Ei username already ache (active ba removed).');
+        if (newPw && newPw.length < 4) return err('Password kombkhom 4 character hote hobe.');
+        if (newU === oldU && !newPw) return err('Kichu change kora hoyni.');
+
+        const passwords = getPasswords();
+        const keepPw = passwords[oldU] || user.defaultPw;
+        if (newU !== oldU) { user.username = newU; delete passwords[oldU]; }
+        const finalPw = newPw || keepPw;
+        passwords[newU] = finalPw;
+        user.defaultPw = finalPw;            // keep the fallback in step, so an old password can never come back
+        savePasswords(passwords);
+        await pushUserList();
+        closeResetLogin();
+        renderManageUsers();
+        populateTechnicianDropdowns();
+        const what = [newU !== oldU ? 'Username' : '', newPw ? 'Password' : ''].filter(Boolean).join(' & ');
+        showPopup('success', 'Login Updated', `${user.name}-er ${what} update hoyeche. Se jodi login thake, notun credential diye abar login korte hobe.`);
     }
 
     async function addNewUser() {
