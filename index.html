@@ -691,9 +691,19 @@ button {
 
         /* ── MY DEVICE tab ── */
         .tab-badge.dev-badge { background: rgba(180,83,9,0.95); }
+        /* My Device: blinks for a technician who has devices (any user whose name has a Provided device) */
+        @keyframes mdBlink { 0%,100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 0 rgba(251,191,36,0));} 50%{opacity:.35;transform:scale(1.18);filter:drop-shadow(0 0 7px rgba(251,191,36,.95));} }
+        @keyframes mdGlow { 0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0);} 50%{box-shadow:0 0 12px 2px rgba(251,191,36,.7);} }
+        .tab-item.md-blink .tab-icon{animation:mdBlink 1s ease-in-out infinite;}
+        .tab-item.md-blink .tab-label{animation:mdBlink 1s ease-in-out infinite;color:#fcd34d;}
+        .tab-item.md-blink .tab-badge{animation:mdGlow 1s ease-in-out infinite;}
+
         .md-pills { display:flex; gap:6px; flex-wrap:wrap; }
         .md-pill { border:1px solid rgba(100,116,139,.35); background:#fff; color:#334155; font-family:'Outfit',sans-serif; font-weight:700; font-size:0.68rem; padding:6px 12px; border-radius:20px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
-        .md-pill.active { background:var(--grad-navtab); color:#fff; border-color:transparent; }
+        /* unselected = white, selected = orange. Specificity is deliberately higher than the global 'glass-all' button script (which freezes each button's first colour inline). */
+        html body .md-pills .md-pill.md-pill.md-pill:not(.active), html body .md-pills .md-pill.md-pill.md-pill:not(.active):hover, html body .md-pills .md-pill.md-pill.md-pill:not(.active):focus, html body .md-pills .md-pill.md-pill.md-pill:not(.active):active { background:#fff !important; color:#334155 !important; border:1px solid rgba(100,116,139,.35) !important; box-shadow:none !important; filter:none !important; }
+        html body .md-pills .md-pill.md-pill.md-pill:not(.active):hover { background:#fff7ed !important; }
+        html body .md-pills .md-pill.md-pill.md-pill.active, html body .md-pills .md-pill.md-pill.md-pill.active:hover, html body .md-pills .md-pill.md-pill.md-pill.active:focus, html body .md-pills .md-pill.md-pill.md-pill.active:active { background:linear-gradient(135deg,#fb923c 0%,#f97316 50%,#ea580c 100%) !important; color:#fff !important; border:1px solid transparent !important; box-shadow:0 3px 10px rgba(234,88,12,.35) !important; filter:none !important; }
         .md-pill .md-cnt { background:rgba(15,23,42,.10); border-radius:10px; padding:0 7px; font-size:0.62rem; }
         .md-pill.active .md-cnt { background:rgba(255,255,255,.22); }
         .md-chip { display:inline-block; padding:2px 9px; border-radius:12px; font-size:0.62rem; font-weight:700; font-family:'Outfit',sans-serif; white-space:nowrap; }
@@ -1219,30 +1229,6 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 #section-completed .filter-row span{font-size:.58rem !important;}
 #section-completed .section-header-row .btn-done,#section-completed .section-header-row .btn-delete-mode,#section-completed .section-header-row .btn-confirm-delete{padding:4px 10px !important;font-size:.58rem !important;}
 </style>
-<script type="module">
-  // Standalone mode: this page has no parent dashboard, so it connects to the Inventory Report database itself (READ-ONLY).
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-  const _invApp = initializeApp({
-    apiKey: "AIzaSyDemX_T3bzB4-ONiCMTEoJOMP-JphJR_H0",
-    authDomain: "link3-motijheel-inventory.firebaseapp.com",
-    databaseURL: "https://link3-motijheel-inventory-default-rtdb.firebaseio.com",
-    projectId: "link3-motijheel-inventory",
-    storageBucket: "link3-motijheel-inventory.firebasestorage.app",
-    messagingSenderId: "9224551617",
-    appId: "1:9224551617:web:a19f5abeb41f6f532f6840"
-  }, 'inventory-link');
-  const _invDb = getDatabase(_invApp);
-  window._invWatch = function(onData, onErr) {
-    return onValue(ref(_invDb, 'inventory'), snap => {
-      try { onData(snap.val() || {}); } catch(e) { console.error(e); }
-    }, err => {
-      console.error('[my device] inventory watch failed -', err && (err.code || err.message) || err);
-      try { onErr && onErr(err); } catch(e) {}
-    });
-  };
-</script>
-<style>.inv-back-btn,.back-row{display:none !important}</style>
 </head>
 <body>
 <script>(function(){
@@ -1294,7 +1280,7 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
-    <button type="button" class="inv-back-btn inv-back-login" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}">&#8592; Back</button>
+    <button type="button" class="inv-back-btn inv-back-login" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}"><span class="bk-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="5" y2="12"/><polyline points="11 18 5 12 11 6"/></svg></span><span class="bk-tx">Back</span></button>
     <div class="login-box">
         <div class="login-logo-frame">
             <img src="https://z-cdn-media.chatglm.cn/files/acb00912-a376-4782-b313-80248fd0f8ed.png?auth_key=1870834439-20e10467e7154c949132c6f76f1a421e-0-71eb8030909b232371f257313e5acc97" alt="Link3 Logo">
@@ -1549,7 +1535,7 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 </div>
     </header>
 
-<div class="back-row"><button type="button" class="inv-back-btn inv-back-sub" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}">&#8592; Back</button></div>
+<div class="back-row"><button type="button" class="inv-back-btn inv-back-sub" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}"><span class="bk-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="5" y2="12"/><polyline points="11 18 5 12 11 6"/></svg></span><span class="bk-tx">Back</span></button></div>
     <!-- MAIN CONTENT -->
     <div class="main-content">
 
@@ -2502,6 +2488,12 @@ loadLeaveEntries();
         return '';
     }
     function mdKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ''); }
+    function mdSelfNames() {
+        const a = [];
+        if (!currentUser) return a;
+        [currentUser.name, currentUser.username].forEach(x => { const k = mdKey(x); if (k && a.indexOf(k) === -1) a.push(k); });
+        return a;
+    }
     function mdMyNames() {
         if (!mdIsTech()) return null;
         const a = [];
@@ -2515,14 +2507,27 @@ loadLeaveEntries();
         return me.some(k => k === t || (k.length >= 3 && t.length >= 3 && (t.indexOf(k) === 0 || k.indexOf(t) === 0)));
     }
 
-    function mdCollectCurrent() {
-        const data = _mdData || {}, logs = data.serialLog || {}, me = mdMyNames(), out = [];
+    // Only real technicians (Sumon, Alamin, Nahid, Fahim) can be a "Technician";
+    // only Amit, Tamim, Reserved & Admin can be "Assigned By". Anything else (old test data like Rone / Arifuzzaman) is hidden.
+    const MD_TECH_BASE = ['sumon','alamin','nahid','fahim'];
+    const MD_ASSIGNERS = ['amit','tamim','reserved','admin'];
+    function mdTechKeys() {
+        const a = MD_TECH_BASE.slice();
+        try { USER_ACCOUNTS.forEach(u => { if (u && u.role === 'technician' && u.active !== false) { [u.name, u.username].forEach(x => { const k = mdKey(x); if (k && a.indexOf(k) === -1) a.push(k); }); } }); } catch(e) {}
+        return a;
+    }
+    function mdIsValidTech(name) { return mdIsMine(name, mdTechKeys()); }
+    function mdIsValidAssigner(name) { const k = mdKey(name); return MD_ASSIGNERS.indexOf(k) !== -1; }
+
+    function mdCollectCurrent(forceMe) {
+        const data = _mdData || {}, logs = data.serialLog || {}, me = forceMe || mdMyNames(), out = [];
         Object.keys(data).forEach(k => {
             if (MD_SKIP.indexOf(k) !== -1) return;
             const list = data[k]; if (!list || typeof list !== 'object') return;
             Object.keys(list).forEach(i => {
                 const it = list[i];
                 if (!it || typeof it !== 'object' || !it.serial || it.status !== 'Provided' || !it.tech) return;
+                if (!mdIsValidAssigner(k) || !mdIsValidTech(it.tech)) return;
                 const t = mdNorm(it.tech);
                 if (me && !mdIsMine(it.tech, me)) return;
                 // exact moment this technician received it = latest Provided / Ticket-Linked log naming him
@@ -2550,7 +2555,7 @@ loadLeaveEntries();
         mdArr(data.done).forEach(it => { if (it && it.serial && !names[it.serial]) names[it.serial] = it.name || ''; });
         Object.keys(logs).forEach(serial => {
             mdArr(logs[serial]).forEach(e => {
-                const t = mdEntryTech(e); if (!t) return;
+                const t = mdEntryTech(e); if (!t || !mdIsValidTech(t)) return;
                 if (me && !mdIsMine(t, me)) return;
                 out.push({ serial: serial, name: names[serial] || '', action: e.action, tech: t, detail: e.detail || '', by: e.by || '', date: e.date || '' });
             });
@@ -2563,9 +2568,8 @@ loadLeaveEntries();
         mdStop();
         const go = () => {
             try {
-                const host = (parent && parent !== window && typeof parent._invWatch === 'function') ? parent : (typeof window._invWatch === 'function' ? window : null);
-                if (!host) { if (++_mdTries > 6) { _mdErr = true; mdRefresh(); } _mdRetry = setTimeout(go, 1500); return; }
-                _mdUnsub = host._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
+                if (!parent || parent === window || typeof parent._invWatch !== 'function') { if (++_mdTries > 6) { _mdErr = true; mdRefresh(); } _mdRetry = setTimeout(go, 1500); return; }
+                _mdUnsub = parent._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
                                             () => { _mdErr = true; mdRefresh(); });
             } catch (e) { _mdRetry = setTimeout(go, 3000); }
         };
@@ -2576,12 +2580,14 @@ loadLeaveEntries();
         if (_mdUnsub) { try { _mdUnsub(); } catch (e) {} _mdUnsub = null; }
         _mdData = null; _mdErr = false; _mdTries = 0;
         const b = document.getElementById('myDeviceNavBadge'); if (b) b.style.display = 'none';
+        const _mt = document.getElementById('tab-mydevice'); if (_mt) _mt.classList.remove('md-blink');
     }
     function mdRefresh() {
         if (!currentUser) return;
         const n = mdCollectCurrent().length;
         const b = document.getElementById('myDeviceNavBadge');
         if (b) { b.textContent = n; b.style.display = n > 0 ? 'block' : 'none'; }
+        const _mt = document.getElementById('tab-mydevice'); if (_mt) { const _self = mdSelfNames(); _mt.classList.toggle('md-blink', _self.length > 0 && mdCollectCurrent(_self).length > 0); }
         const c = document.getElementById('mdCurCount'); if (c) c.textContent = n;
         const sec = document.getElementById('section-mydevice');
         if (sec && sec.classList.contains('active')) mdRender();
@@ -4696,6 +4702,17 @@ function toggleDeleteModeAtm() {
         document.getElementById('loginScreen').style.display = 'flex';
     }
 </script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800;900&display=swap">
+<style id="back-pro">
+html body button.inv-back-btn.inv-back-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:5px !important;width:auto !important;min-width:0 !important;height:27px !important;padding:0 11px 0 8px !important;margin:0 !important;border-radius:8px !important;font:800 11.5px 'Exo 2','Outfit',sans-serif !important;letter-spacing:.6px !important;text-transform:uppercase !important;line-height:1 !important;color:#fff !important;cursor:pointer;
+background:linear-gradient(180deg,#2f6df0 0%,#1b4fc4 100%) !important;border:1px solid #163f9e !important;
+box-shadow:0 2px 6px rgba(22,63,158,.35),inset 0 1px 0 rgba(255,255,255,.28) !important;text-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease !important;}
+html body button.inv-back-btn.inv-back-btn .bk-ic{display:inline-flex;align-items:center;justify-content:center;background:none;color:#fff;width:auto;height:auto;box-shadow:none;transition:transform .15s ease}
+html body button.inv-back-btn.inv-back-btn .bk-ic svg{display:block;width:13px;height:13px}
+html body button.inv-back-btn.inv-back-btn .bk-tx{display:inline-block;color:#fff;font:inherit;letter-spacing:inherit}
+html body button.inv-back-btn.inv-back-btn:hover{transform:translateY(-1px) !important;filter:brightness(1.1);box-shadow:0 5px 12px rgba(22,63,158,.45),inset 0 1px 0 rgba(255,255,255,.35) !important;background:linear-gradient(180deg,#3b79f7 0%,#2259d6 100%) !important;}
+html body button.inv-back-btn.inv-back-btn:hover .bk-ic{transform:translateX(-3px)}
+html body button.inv-back-btn.inv-back-btn:active{transform:scale(.96) !important}
+</style>
 </body>
 </html>
-
