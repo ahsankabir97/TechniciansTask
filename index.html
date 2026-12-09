@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Technician Work Dashboard</title>
     <script>try{ if(localStorage.getItem('dash_session_v3')) document.documentElement.classList.add('has-session'); }catch(e){}</script>
-    <link rel="shortcut icon" href="technician_favicon.ico" type="image/x-icon">
+    
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Outfit:wght@500;600;700;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -1295,7 +1295,7 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
-    <button type="button" class="inv-back-btn inv-back-login" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}"><span class="bk-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="5" y2="12"/><polyline points="11 18 5 12 11 6"/></svg></span><span class="bk-tx">Back</span></button>
+    
     <div class="login-box">
         <div class="login-logo-frame">
             <img src="https://z-cdn-media.chatglm.cn/files/acb00912-a376-4782-b313-80248fd0f8ed.png?auth_key=1870834439-20e10467e7154c949132c6f76f1a421e-0-71eb8030909b232371f257313e5acc97" alt="Link3 Logo">
@@ -1550,7 +1550,7 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 </div>
     </header>
 
-<div class="back-row"><button type="button" class="inv-back-btn inv-back-sub" onclick="try{parent.closeTechTask()}catch(e){parent.postMessage('close-techtask','*')}"><span class="bk-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="5" y2="12"/><polyline points="11 18 5 12 11 6"/></svg></span><span class="bk-tx">Back</span></button></div>
+<div class="back-row"></div>
     <!-- MAIN CONTENT -->
     <div class="main-content">
 
@@ -2593,8 +2593,8 @@ loadLeaveEntries();
         mdStop();
         const go = () => {
             try {
-                if (!parent || parent === window || typeof parent._invWatch !== 'function') { if (++_mdTries > 6) { _mdErr = true; mdRefresh(); } _mdRetry = setTimeout(go, 1500); return; }
-                _mdUnsub = parent._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
+                if (typeof window._invWatch !== 'function') { if (++_mdTries > 6) { _mdErr = true; mdRefresh(); } _mdRetry = setTimeout(go, 1500); return; }
+                _mdUnsub = window._invWatch(d => { _mdData = d; _mdErr = false; mdRefresh(); },
                                             () => { _mdErr = true; mdRefresh(); });
             } catch (e) { _mdRetry = setTimeout(go, 3000); }
         };
@@ -4845,7 +4845,25 @@ html body button.inv-back-btn.inv-back-btn:hover{transform:translateY(-1px) !imp
 html body button.inv-back-btn.inv-back-btn:hover .bk-ic{transform:translateX(-3px)}
 html body button.inv-back-btn.inv-back-btn:active{transform:scale(.96) !important}
 </style>
-<script>document.documentElement.setAttribute('data-mfapp','techtask')</script><style id="mobile-fit-css">
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const invApp = initializeApp({
+  apiKey: "AIzaSyDemX_T3bzB4-ONiCMTEoJOMP-JphJR_H0",
+  authDomain: "link3-motijheel-inventory.firebaseapp.com",
+  databaseURL: "https://link3-motijheel-inventory-default-rtdb.firebaseio.com",
+  projectId: "link3-motijheel-inventory",
+  storageBucket: "link3-motijheel-inventory.firebasestorage.app",
+  messagingSenderId: "9224551617",
+  appId: "1:9224551617:web:a19f5abeb41f6f532f6840"
+}, 'inventory-link');
+const invDb = getDatabase(invApp);
+// READ-ONLY live feed of Inventory Report data (My Device tab). Never writes.
+window._invWatch = function(onData, onErr){
+  return onValue(ref(invDb,'inventory'), snap=>{ try{ onData(snap.val()||{}); }catch(e){console.error(e);} },
+    err=>{ console.error('[my device] inventory watch failed -',err&&(err.code||err.message)||err); try{onErr&&onErr(err);}catch(e){} });
+};
+</script><script>document.documentElement.setAttribute('data-mfapp','techtask')</script><style id="mobile-fit-css">
 /* ===== Mobile Fit: every table readable on phones, nothing overlapping ===== */
 @media (max-width:760px){
   img,video,canvas,svg{max-width:100%}
