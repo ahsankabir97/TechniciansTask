@@ -1244,7 +1244,7 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 #section-completed .filter-row span{font-size:.58rem !important;}
 #section-completed .section-header-row .btn-done,#section-completed .section-header-row .btn-delete-mode,#section-completed .section-header-row .btn-confirm-delete{padding:4px 10px !important;font-size:.58rem !important;}
 </style>
-</head>
+<style>.tech-view-info{display:none !important}</style></head>
 <body>
 <script>(function(){
  if(window.__glassInit)return;window.__glassInit=1;
@@ -1776,7 +1776,6 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
                 <button type="button" class="md-pill" id="mdPillHist" onclick="mdSetView('history')"><i class="fas fa-clock-rotate-left"></i> History Log</button>
             </div>
         </div>
-        <div class="tech-view-info" id="mdInfo" style="display:flex;"><i class="fas fa-lock"></i> <span id="mdInfoText">Read-only. Devices are assigned by engineers from Inventory Report. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.</span></div>
         <div class="md-filters">
             <select id="mdTechFilter" onchange="mdRender()" style="display:none;"><option value="">All Technicians</option></select>
             <input type="text" id="mdSearch" placeholder="Search serial / device / ticket / client" oninput="mdRender()">
@@ -2631,10 +2630,6 @@ loadLeaveEntries();
         const sel = document.getElementById('mdTechFilter');
         const q = mdNorm((document.getElementById('mdSearch') || {}).value);
         if (sel) sel.style.display = isTech ? 'none' : '';
-        const info = document.getElementById('mdInfoText');
-        if (info) info.textContent = isTech
-            ? 'Read-only. Devices are assigned to you (' + currentUser.name + ') by engineers from Inventory Report. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.'
-            : 'Read-only view of every device currently Provided to technicians. A device leaves this list only when Inventory marks it Done or Returned — the history log always stays.';
 
         if (_mdErr && !_mdData) { thead.innerHTML = ''; tbody.innerHTML = '<tr><td align="center" style="padding:20px;color:#be123c;font-size:0.8rem;"><i class="fas fa-triangle-exclamation"></i> Inventory data load kora jachhe na — internet check kore abar try korun.</td></tr>'; return; }
         if (!_mdData) { thead.innerHTML = ''; tbody.innerHTML = '<tr><td align="center" style="padding:20px;color:#64748b;font-size:0.8rem;"><i class="fas fa-spinner fa-pulse"></i> Loading devices...</td></tr>'; return; }
