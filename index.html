@@ -1120,6 +1120,14 @@ html.daily-fit .container { padding-bottom:0; }
 html.daily-fit #dailySchedTable th { padding:6px 5px; }
 html.daily-fit #dailySchedTable td { height:var(--ds-row,44px); padding:2px 6px; }
 html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 8px); }
+/* Web view: bigger technician names (header + dropdown cells) */
+@media (min-width: 601px) {
+  #dailySchedTable th { font-size:0.9rem !important; letter-spacing:0.5px; }
+  #dailySchedTable th .ds-time { font-size:0.74rem !important; }
+  #dailySchedTable th .ds-time-in { font-size:0.74rem !important; max-width:130px; padding:3px 6px; }
+  #dailySchedTable td .duty-sel, html.daily-fit #dailySchedTable td .duty-sel { font-size:1rem !important; font-weight:800; }
+  #dailySchedTable td.ds-day { font-size:1rem !important; font-weight:800; }
+}
 #section-daily .card { padding:10px 10px 8px !important; }
 #section-daily .card-title { margin-bottom:8px; padding-bottom:7px; font-size:0.78rem; }
 
@@ -1163,6 +1171,12 @@ html.daily-fit #dailySchedTable td .duty-sel { height:calc(var(--ds-row,44px) - 
 #section-duty .duty-note { margin-top:6px !important; font-size:0.56rem !important; line-height:1.35 !important; }
 /* Mobile: Extra Holiday box fits the screen width (title on top, date + name + Add on one line) */
 #section-duty .duty-holiday-box { min-width:0; max-width:100%; box-sizing:border-box; }
+/* Extra Holiday sits in the toolbar row (right side) so the Offday table needs no scrolling */
+#dutyPaneOff .duty-toolbar .duty-holiday-box { margin:0 0 0 auto; flex:0 1 560px; min-width:0; }
+#dutyPaneOff .duty-toolbar .duty-holiday-box .hb-row { min-width:0; }
+@media (max-width: 600px) {
+  #dutyPaneOff .duty-toolbar .duty-holiday-box { order:3; flex:1 1 100%; margin:0; }
+}
 @media (max-width:600px){
   #section-duty .duty-holiday-box { gap:3px 6px; padding:4px 6px; }
   #section-duty .duty-holiday-box .hb-title { width:100%; font-size:0.58rem; }
@@ -1827,20 +1841,12 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
 <!-- SECTION: Manage Users (Admin only) -->
 
 <div class="dashboard-section" id="section-duty">
-    <div id="dutyNotifPanel" style="display:none;margin:0 0 10px;background:#fff;border:1px solid rgba(180,83,9,0.35);border-left:4px solid #b45309;border-radius:12px;padding:10px 12px;font-family:'Outfit',sans-serif;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <i class="fas fa-bell" style="color:#b45309;"></i>
-            <b style="font-size:0.74rem;color:#78350f;">Duty changes</b>
-            <button type="button" onclick="dutyNotifMarkRead()" style="margin-left:auto;border:none;background:#0f766e;color:#fff;font:700 0.62rem 'Outfit',sans-serif;border-radius:7px;padding:4px 9px;cursor:pointer;">Mark all read</button>
-        </div>
-        <div id="dutyNotifList" style="max-height:150px;overflow:auto;font-size:0.68rem;color:#334155;line-height:1.5;"></div>
-    </div>
     <div class="card" style="border-top:3px solid #0d9488;">
         <div class="duty-subtabs">
-            <button type="button" class="duty-subtab active" id="dutySubOff" onclick="dutySwitchPane('off')"><i class="fas fa-calendar-alt"></i> Offday Duty Schedule</button>
-            <button type="button" class="duty-subtab" id="dutySubDaily" onclick="dutySwitchPane('daily')"><i class="fas fa-clock"></i> Daily Duty Schedule</button>
+            <button type="button" class="duty-subtab active" id="dutySubDaily" onclick="dutySwitchPane('daily')"><i class="fas fa-clock"></i> Daily Duty Schedule</button>
+            <button type="button" class="duty-subtab" id="dutySubOff" onclick="dutySwitchPane('off')"><i class="fas fa-calendar-alt"></i> Offday Duty Schedule</button>
         </div>
-        <div id="dutyPaneOff">
+        <div id="dutyPaneOff" style="display:none;">
 
         <div class="duty-toolbar">
             <div class="input-group">
@@ -1851,21 +1857,20 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
                     <button class="duty-nav-btn" onclick="dutyShiftMonth(1)" title="Next month"><i class="fas fa-chevron-right"></i></button>
                 </div>
             </div>
-            <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+            <div class="duty-holiday-box">
+                <div class="hb-title"><i class="fas fa-plus-circle"></i> Extra Holiday</div>
+                <div class="hb-row">
+                    <input type="date" id="dutyHolDate">
+                    <input type="text" id="dutyHolName" placeholder="Holiday name (e.g. Eid-ul-Azha)">
+                    <button class="btn-assign" onclick="dutyAddHoliday()" style="white-space:nowrap;"><i class="fas fa-check-circle"></i> Add</button>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
                 <div id="dutyReadOnlyTag" style="display:none;font-family:'Outfit',sans-serif;font-size:0.66rem;font-weight:800;color:#b45309;background:rgba(180,83,9,0.10);border:1px solid rgba(180,83,9,0.35);border-radius:20px;padding:4px 10px;align-items:center;gap:5px;"><i class="fas fa-eye"></i> View only</div>
                 <button class="duty-dl-btn" onclick="dutyDownloadImage()" title="Download full month schedule as image"><i class="fas fa-image"></i> Image</button>
             </div>
             <div id="dutyRestoreWrap" style="display:none;">
                 <button class="duty-nav-btn" onclick="dutyRestoreHidden()"><i class="fas fa-undo"></i> <span id="dutyRestoreTxt">Restore holidays</span></button>
-            </div>
-        </div>
-
-        <div class="duty-holiday-box">
-            <div class="hb-title"><i class="fas fa-plus-circle"></i> Extra Holiday</div>
-            <div class="hb-row">
-                <input type="date" id="dutyHolDate">
-                <input type="text" id="dutyHolName" placeholder="Holiday name (e.g. Eid-ul-Azha)">
-                <button class="btn-assign" onclick="dutyAddHoliday()" style="white-space:nowrap;"><i class="fas fa-check-circle"></i> Add</button>
             </div>
         </div>
 
@@ -1879,7 +1884,7 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
         </div>
         </div><!-- end #dutyPaneOff -->
 
-        <div id="dutyPaneDaily" style="display:none;">
+        <div id="dutyPaneDaily">
         <div class="duty-toolbar">
             <div class="input-group">
                 <label><i class="fas fa-calendar"></i> Month</label>
@@ -1909,6 +1914,16 @@ html body table .glass-all.glass-all,html body table .glass-del.glass-del{-webki
             </table>
         </div>
         </div><!-- end #dutyPaneDaily -->
+    </div>
+    <div id="dutyNotifPanel" style="display:none;margin:12px 0 0;background:#fff;border:1px solid rgba(180,83,9,0.35);border-left:4px solid #b45309;border-radius:12px;padding:8px 12px;font-family:'Outfit',sans-serif;">
+        <div id="dutyNotifHead" onclick="dutyNotifToggle()" style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
+            <i class="fas fa-bell" style="color:#b45309;"></i>
+            <b style="font-size:0.74rem;color:#78350f;">Duty changes</b>
+            <span id="dutyNotifCount" style="display:none;background:#b45309;color:#fff;font-size:0.58rem;font-weight:800;border-radius:10px;padding:1px 7px;"></span>
+            <button type="button" id="dutyNotifReadBtn" onclick="event.stopPropagation();dutyNotifMarkRead()" style="display:none;margin-left:auto;border:none;background:#0f766e;color:#fff;font:700 0.62rem 'Outfit',sans-serif;border-radius:7px;padding:4px 9px;cursor:pointer;">Mark all read</button>
+            <i id="dutyNotifChev" class="fas fa-chevron-up" style="margin-left:auto;color:#b45309;font-size:0.7rem;"></i>
+        </div>
+        <div id="dutyNotifList" style="display:none;margin-top:6px;max-height:150px;overflow:auto;font-size:0.68rem;color:#334155;line-height:1.5;"></div>
     </div>
 </div>
 
@@ -3446,6 +3461,8 @@ loadLeaveEntries();
         const seen = dutyNotifSeen();
         const unread = dutyNotifItems.filter(n => n.ts > seen).length;
         if (badge) { badge.textContent = unread > 99 ? '99+' : unread; badge.style.display = (adm && unread) ? '' : 'none'; }
+        const cnt = document.getElementById('dutyNotifCount');
+        if (cnt) { cnt.textContent = unread; cnt.style.display = unread ? '' : 'none'; }
         if (!adm || !dutyNotifItems.length) { panel.style.display = 'none'; return; }
         panel.style.display = '';
         list.innerHTML = dutyNotifItems.slice(0, 30).map(n => {
@@ -3454,6 +3471,14 @@ loadLeaveEntries();
             return '<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;' + (n.ts > seen ? 'font-weight:800;color:#78350f;' : '') + '">' +
                 escapeHtml(n.byName) + ' — ' + escapeHtml(n.text) + ' <span style="color:#94a3b8;font-weight:600;">(' + when + ')</span></div>';
         }).join('');
+    }
+    function dutyNotifToggle() {
+        const l = document.getElementById('dutyNotifList'); if (!l) return;
+        const open = l.style.display === 'none';
+        l.style.display = open ? '' : 'none';
+        const rb = document.getElementById('dutyNotifReadBtn'), ch = document.getElementById('dutyNotifChev');
+        if (rb) rb.style.display = open ? '' : 'none';
+        if (ch) { ch.className = 'fas ' + (open ? 'fa-chevron-down' : 'fa-chevron-up'); ch.style.marginLeft = open ? '0' : 'auto'; }
     }
     function dutyNotifMarkRead() {
         const top = dutyNotifItems.reduce((a, n) => Math.max(a, n.ts), 0);
@@ -3769,7 +3794,7 @@ loadLeaveEntries();
         if (section) section.classList.add('active');
         if (tabItem) tabItem.classList.add('active');
 
-        if (name === 'duty') dutyInit();
+        if (name === 'duty') { dutyInit(); dutySwitchPane('daily'); } // Daily Duty Schedule is the default view
         if (name === 'mydevice') { try { mdRender(); } catch(e) {} }
         dailyFit(); requestAnimationFrame(dailyFit);
 
@@ -4820,6 +4845,208 @@ html body button.inv-back-btn.inv-back-btn:hover{transform:translateY(-1px) !imp
 html body button.inv-back-btn.inv-back-btn:hover .bk-ic{transform:translateX(-3px)}
 html body button.inv-back-btn.inv-back-btn:active{transform:scale(.96) !important}
 </style>
-</body>
-</html>
+<script>document.documentElement.setAttribute('data-mfapp','techtask')</script><style id="mobile-fit-css">
+/* ===== Mobile Fit: every table readable on phones, nothing overlapping ===== */
+@media (max-width:760px){
+  img,video,canvas,svg{max-width:100%}
+  input,select,textarea{max-width:100%}
 
+  /* Wide list tables -> one card per row, label : value */
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2),table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tfoot{display:block !important;width:100% !important;min-width:0 !important;max-width:100% !important;table-layout:auto !important;border:0 !important;background:transparent !important;box-shadow:none !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>thead{display:none !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tfoot>tr,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tr{display:block !important;position:relative !important;margin:0 0 10px !important;padding:6px 12px !important;border:1px solid #cfe0f5 !important;border-left:4px solid #2f6fd6 !important;border-radius:12px !important;background:#fff !important;box-shadow:0 2px 8px rgba(13,31,92,.08) !important;height:auto !important;transform:none !important;color:#0d1f5c}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>td,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>th,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tfoot>tr>td,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tfoot>tr>th{display:block !important;position:relative !important;width:auto !important;min-width:0 !important;max-width:none !important;height:auto !important;min-height:28px;padding:6px 0 6px 40% !important;margin:0 !important;border:0 !important;border-bottom:1px dashed #e1eaf6 !important;background:transparent !important;text-align:right !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;overflow-wrap:anywhere !important;word-break:normal !important;left:auto !important;box-shadow:none !important;font-size:12px !important;line-height:1.4 !important;vertical-align:top !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>td:last-child,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>th:last-child{border-bottom:0 !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>td::before,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>th::before,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tfoot>tr>td::before,table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tfoot>tr>th::before{content:attr(data-label);position:absolute;left:0;top:7px;width:37%;text-align:left;font-weight:800;font-size:10.5px;line-height:1.25;letter-spacing:.3px;text-transform:uppercase;color:#1a3a8f;opacity:.85;white-space:normal;overflow-wrap:anywhere}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td[data-label=""],table.mf-cards:not(#mf0):not(#mf1):not(#mf2) th[data-label=""],table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td:not([data-label]){padding-left:0 !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td[data-label=""]::before,table.mf-cards:not(#mf0):not(#mf1):not(#mf2) th[data-label=""]::before,table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td:not([data-label])::before{display:none}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td *{max-width:100%;white-space:normal !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td>div{margin-left:auto}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td:empty::after{content:'—';opacity:.4}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td .ar,table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td [class*=action],table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td [class*=btn-group]{display:flex !important;flex-wrap:wrap !important;justify-content:flex-end !important;gap:6px !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) col{width:auto !important}
+  /* first cell (usually the row number) as a small chip */
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>td.mf-num{display:block !important;border:0 !important;padding:0 !important;min-height:0;position:absolute !important;top:6px;right:10px;left:auto !important;width:auto !important;font-size:10px !important;font-weight:800;color:#5b7fa6;background:transparent !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>td.mf-num::before{display:none}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr>td.mf-num+td{padding-right:34px !important}
+  /* full-width message / group rows (colspan) */
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr.mf-full{border-left-width:1px !important;text-align:center}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr.mf-full>td{padding:10px 0 !important;text-align:center !important;border:0 !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr.mf-full>td::before{display:none}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr[style*="display: none"],table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr[style*="display:none"],table.mf-cards:not(#mf0):not(#mf1):not(#mf2)>tbody>tr[hidden]{display:none !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td[style*="display: none"],table.mf-cards:not(#mf0):not(#mf1):not(#mf2) td[style*="display:none"]{display:none !important}
+  table.mf-cards:not(#mf0):not(#mf1):not(#mf2) input[type=checkbox]{width:18px;height:18px}
+
+  /* Matrix tables (rosters, calendars) -> swipe sideways inside their own box */
+  table.mf-scroll{display:block !important;max-width:100% !important;min-width:0 !important;width:auto !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .mf-scroll-box{max-width:100% !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch}
+  .mf-unclip{overflow-x:auto !important}
+}
+
+/* ---------- Inventory + Segun Inventory (same layout) ---------- */
+@media (max-width:760px){
+  html[data-mfapp=inventory] .nav,html[data-mfapp=seguninv] .nav{grid-template-columns:auto minmax(0,1fr) auto !important;padding:0 8px !important;gap:6px !important}
+  html[data-mfapp=inventory] .text-logo,html[data-mfapp=seguninv] .text-logo{display:none !important}
+  html[data-mfapp=inventory] .link3-logo-wrap img,html[data-mfapp=seguninv] .link3-logo-wrap img{width:40px !important;height:40px !important}
+  html[data-mfapp=inventory] .nav-center,html[data-mfapp=seguninv] .nav-center{min-width:0 !important}
+  html[data-mfapp=inventory] .nav-title,html[data-mfapp=seguninv] .nav-title{font-size:19px !important;letter-spacing:.2px !important;white-space:normal !important;line-height:1.1 !important}
+  html[data-mfapp=inventory] .nav-subtitle,html[data-mfapp=seguninv] .nav-subtitle{font-size:9px !important;letter-spacing:1.4px !important}
+  html[data-mfapp=inventory] .nav-right,html[data-mfapp=seguninv] .nav-right{gap:4px !important;min-width:0 !important}
+  html[data-mfapp=inventory] #syncDot .live-label,html[data-mfapp=seguninv] #syncDot .live-label{display:none !important}
+  html[data-mfapp=inventory] #syncDot,html[data-mfapp=seguninv] #syncDot{padding:6px !important}
+  html[data-mfapp=inventory] #userBadge,html[data-mfapp=seguninv] #userBadge{padding:6px 7px !important;gap:3px !important}
+  html[data-mfapp=inventory] #userBadge>span:nth-child(2),html[data-mfapp=seguninv] #userBadge>span:nth-child(2){display:none !important}
+  html[data-mfapp=inventory] .back-row,html[data-mfapp=seguninv] .back-row{padding:4px 3px !important;display:flex !important;justify-content:center !important}
+  html[data-mfapp=inventory] .back-row .inv-back-btn,html[data-mfapp=seguninv] .back-row .inv-back-btn{font-size:0 !important;padding:7px 9px !important;margin:0 !important;gap:0 !important}
+  html[data-mfapp=inventory] .back-row .inv-back-btn svg,html[data-mfapp=seguninv] .back-row .inv-back-btn svg{width:16px;height:16px}
+  html[data-mfapp=inventory] .sidebar [class*=prepared],html[data-mfapp=seguninv] .sidebar [class*=prepared]{display:none !important}
+  html[data-mfapp=inventory] .stats,html[data-mfapp=seguninv] .stats{gap:8px !important}
+  html[data-mfapp=inventory] .stat,html[data-mfapp=seguninv] .stat{flex:1 1 calc(50% - 8px) !important;min-width:calc(50% - 8px) !important;padding:6px 8px !important;gap:6px !important}
+  html[data-mfapp=inventory] .stat .lb,html[data-mfapp=seguninv] .stat .lb{letter-spacing:.3px !important;white-space:normal !important;line-height:1.15 !important}
+  html[data-mfapp=inventory] .sh,html[data-mfapp=seguninv] .sh{flex-wrap:wrap !important;gap:8px !important}
+  html[data-mfapp=inventory] .sh>*,html[data-mfapp=seguninv] .sh>*{min-width:0;max-width:100%}
+  html[data-mfapp=inventory] .sh>div[style*="margin-left:auto"],html[data-mfapp=seguninv] .sh>div[style*="margin-left:auto"]{flex-wrap:wrap !important;margin-left:0 !important;width:100%}
+  html[data-mfapp=inventory] .sh .sw,html[data-mfapp=seguninv] .sh .sw{flex:1 1 160px;min-width:0}
+  html[data-mfapp=inventory] .sh .sw input,html[data-mfapp=seguninv] .sh .sw input{width:100% !important}
+  html[data-mfapp=inventory] .page,html[data-mfapp=seguninv] .page{padding-left:8px !important;padding-right:8px !important}
+}
+
+/* ---------- Main dashboard ---------- */
+@media (max-width:760px){
+  html[data-mfapp=main] #db-stat-row{grid-template-columns:repeat(3,minmax(0,1fr)) !important;height:auto !important;gap:6px !important}
+  html[data-mfapp=main] .stat-row{grid-template-columns:repeat(auto-fit,minmax(96px,1fr)) !important;height:auto !important}
+  html[data-mfapp=main] .stat-card{min-width:0 !important;height:auto !important;min-height:38px}
+  html[data-mfapp=main] .stat-lbl{white-space:normal !important;overflow-wrap:normal !important;word-break:keep-all !important;line-height:1.15;letter-spacing:0 !important;font-size:.5rem !important}
+  html[data-mfapp=main] .page [style*="flex-wrap:nowrap"][style*="overflow-x:auto"]{flex-wrap:wrap !important;overflow-x:visible !important}
+  html[data-mfapp=main] #page-alltask .form-card [style*="flex-wrap:nowrap"]>div{flex:1 1 100% !important;min-width:0 !important}
+  html[data-mfapp=main] #page-alltask .form-card [style*="flex-wrap:nowrap"]>div input[type=date]{width:auto !important;flex:1 1 0 !important;min-width:0 !important}
+  html[data-mfapp=main] .remarks-preview{max-width:none !important;white-space:normal !important}
+}
+/* ---------- Technician Task ---------- */
+@media (max-width:760px){
+  html[data-mfapp=techtask] .bottom-tab-bar{overflow:hidden !important}
+  html[data-mfapp=techtask] .bottom-tab-bar .tab-item{flex:1 1 0 !important;min-width:0 !important;padding:7px 0 !important}
+  html[data-mfapp=techtask] .bottom-tab-bar .tab-label{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%;letter-spacing:0 !important}
+}
+</style><script id="mobile-fit-js">
+(function(){
+  if(window.__mfInit) return; window.__mfInit=true;
+  var MQ=window.matchMedia('(max-width:760px)');
+  var FORCE='table:has(> #at-tbody),table:has(> #mt-tbody),[data-mf="on"]';
+  try{document.querySelector(FORCE)}catch(e){FORCE='[data-mf="on"]';}
+  function headers(tbl){
+    var th=tbl.tHead; if(!th) return null;
+    var rows=[].slice.call(th.rows); if(!rows.length) return null;
+    var grid=[];
+    rows.forEach(function(r,ri){
+      var c=0; grid[ri]=grid[ri]||[];
+      [].forEach.call(r.cells,function(cell){
+        if(cell.hidden || cell.style.display==='none') return;
+        while(grid[ri][c]!==undefined) c++;
+        var cs=Math.max(1,cell.colSpan||1), rs=Math.max(1,cell.rowSpan||1);
+        var t=(cell.innerText||cell.textContent||'').replace(/\s+/g,' ').replace(/[▲▼↑↓⇅⬍]/g,'').trim();
+        if(cell.querySelector('input[type=checkbox]') && !t) t='Select';
+        for(var k=0;k<rs;k++) for(var j=0;j<cs;j++){ grid[ri+k]=grid[ri+k]||[]; grid[ri+k][c+j]=t; }
+        c+=cs;
+      });
+    });
+    var last=grid[grid.length-1]||[], top=grid[0]||[], out=[];
+    for(var i=0;i<Math.max(last.length,top.length);i++){
+      var a=last[i]||'', b=top[i]||'';
+      out[i]= (a && b && a!==b && grid.length>1) ? (b+' · '+a) : (a||b);
+    }
+    return out;
+  }
+  function colCount(tbl,h){
+    if(h) return h.length;
+    var r=tbl.rows[0]; if(!r) return 0; var n=0; [].forEach.call(r.cells,function(c){n+=c.colSpan||1}); return n;
+  }
+  function label(tbl,h){
+    var rows=tbl.tBodies.length?[].concat.apply([],[].map.call(tbl.tBodies,function(b){return [].slice.call(b.rows)})):[];
+    if(tbl.tFoot) rows=rows.concat([].slice.call(tbl.tFoot.rows));
+    var n=h.length;
+    rows.forEach(function(r){
+      if(r.__mfDone===r.cells.length) return;
+      var cells=r.cells, c=0;
+      if(cells.length===1 && (cells[0].colSpan||1)>=Math.min(n,2)){ r.classList.add('mf-full'); r.__mfDone=1; return; }
+      [].forEach.call(cells,function(cell,idx){
+        if(cell.hidden || cell.style.display==='none') return;
+        var l=h[c]||''; if((cell.colSpan||1)>1 && !l) l='';
+        if(cell.getAttribute('data-label')===null || cell.__mfAuto) { cell.setAttribute('data-label',l); cell.__mfAuto=1; }
+        if(idx===0 && /^(#|sl|sl\.?|no\.?|s\/n|serial no\.?|sn)$/i.test(l) && /^\s*\d{1,5}\s*$/.test(cell.textContent)) cell.classList.add('mf-num');
+        c+=cell.colSpan||1;
+      });
+      r.__mfDone=cells.length;
+    });
+  }
+  function visible(el){ return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length); }
+  function avail(tbl){
+    var p=tbl.parentElement, w=document.documentElement.clientWidth;
+    while(p && p!==document.body){
+      var cs=getComputedStyle(p);
+      if(cs.display!=='contents' && cs.display.indexOf('inline')!==0){
+        var pw=p.clientWidth - (parseFloat(cs.paddingLeft)||0) - (parseFloat(cs.paddingRight)||0);
+        if(pw>0) return Math.min(pw, w);
+      }
+      p=p.parentElement;
+    }
+    return w;
+  }
+  function optOut(tbl){
+    return tbl.closest('[data-mf="off"],.flatpickr-calendar,.fc,.ui-datepicker,#tr-detail-ov') || tbl.getAttribute('data-mf')==='off' || tbl.parentElement && tbl.parentElement.closest('td,th');
+  }
+  function scan(){
+    if(!MQ.matches) return;
+    var tbls=document.getElementsByTagName('table');
+    for(var i=0;i<tbls.length;i++){
+      var t=tbls[i];
+      if(optOut(t)) continue;
+      if(t.classList.contains('mf-cards')){
+        var hn=headers(t);
+        if(hn && hn.join('|')!==(t.__mfH||[]).join('|')){ t.__mfH=hn; [].forEach.call(t.rows,function(r){r.__mfDone=0;}); }
+        if(t.__mfH) label(t,t.__mfH); continue;
+      }
+      if(t.classList.contains('mf-scroll')){
+        var hs=headers(t), sig=hs?hs.join('|'):'';
+        if(sig===t.__mfSig) continue;
+        t.__mfSig=sig; t.classList.remove('mf-scroll');
+      }
+      if(!visible(t)) continue;
+      var fr=t.tBodies[0] && t.tBodies[0].rows[0];
+      var force=t.matches(FORCE);
+      if(t.classList.contains('mcard')){                 // older built-in card mode: take it over so labels never overlap
+        t.classList.remove('mcard'); t.classList.add('no-mcard'); force=true;
+        [].forEach.call(t.querySelectorAll('td[data-label],th[data-label]'),function(c){ if(!c.__mfAuto) c.removeAttribute('data-label'); });
+      }
+      if(t.classList.contains('no-mcard') && t.__mfWasM) force=true;
+      if(force && t.classList.contains('no-mcard')) t.__mfWasM=1;
+      if(!force){
+        if(fr && getComputedStyle(fr).display!=='table-row') continue;   // app already has its own phone layout
+        if(getComputedStyle(t).display!=='table') continue;
+      }
+      var h=headers(t), n=colCount(t,h), need=t.scrollWidth, room=avail(t);
+      var cramped=n>=7;
+      if(!cramped && t.tBodies[0]){ var rr=t.tBodies[0].rows; for(var a=0;a<Math.min(rr.length,4)&&!cramped;a++){ for(var b2=0;b2<rr[a].cells.length;b2++){ var cl=rr[a].cells[b2]; if(cl.scrollWidth>cl.clientWidth+3 && cl.clientWidth>0){cramped=true;break;} } } }
+      if(need<=room+2 && !cramped && !force) continue;           // fits and readable: leave it alone
+      var hasRowspan=t.tBodies[0] && t.tBodies[0].querySelector('td[rowspan]:not([rowspan="1"]),th[rowspan]:not([rowspan="1"])');
+      if(h && n>=3 && n<=16 && !hasRowspan && h.filter(Boolean).length>=Math.ceil(n*0.6)){
+        t.__mfH=h; label(t,h); t.classList.add('mf-cards');
+      } else {
+        t.__mfSig=h?h.join('|'):''; t.classList.add('mf-scroll');
+      }
+    }
+  }
+  var timer=null;
+  function soon(){ if(timer) return; timer=setTimeout(function(){ timer=null; try{scan()}catch(e){} },120); }
+  function start(){
+    scan();
+    try{ new MutationObserver(function(){ if(MQ.matches) soon(); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']}); }catch(e){}
+    setInterval(function(){ if(MQ.matches && !document.hidden) soon(); },1500);
+    window.addEventListener('resize',soon);
+    if(MQ.addEventListener) MQ.addEventListener('change',soon);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+  window.mfScan=scan;
+})();
+</script></body>
+</html>
